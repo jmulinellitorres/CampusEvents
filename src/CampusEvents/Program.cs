@@ -43,7 +43,10 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+
     await DbInitializer.SeedAsync(context, timeProvider);
 }
 
 app.Run();
+
+public partial class Program { }
