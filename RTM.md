@@ -145,7 +145,7 @@ Source inspection performed on 2026-12-04 against the `lesson-02` repository bra
 | FR-SRH-007                    | Index empty state                 | Zero-match assertion passed; browser no-results presentation verified.                                                                                | VERIFIED FOR LESSON SLICE | Edge observed HTTP 200 for zero matches, with no result range or pager.                                              |
 | FR-SRH-009 | Count, bounds, and navigation | Controller regressions passed. Edge verified sizes 10/25/50, all four links, filtered bounds, result ranges, and retention of search, Category, and size. | VERIFIED FOR LESSON SLICE | Verified against the private 52-Event practice dataset. |
 | SRS §11                       | Page normalization                | Boundary tests and malformed GET requests passed.                                                                                                     | VERIFIED FOR LESSON SLICE | First, last, and empty page policies verified; unsupported page sizes return HTTP 400.                                                 |
-| NFR-PER-002                   | Database query                    | Query inspection and bounded-row assertions passed. SQL logs show COUNT, ORDER BY, OFFSET, and FETCH NEXT.                                            | PARTIAL                   | No benchmark evidence yet.                                                                                                  |
+| NFR-PER-002                   | Database query                    | Query inspection and bounded-row assertions passed. SQL logs show COUNT, ORDER BY, OFFSET, and FETCH NEXT.                                            | PARTIAL                   | No benchmark was run during the Lesson 03 checkpoint.                                                                                                  |
 | NFR-ACC-001–003 / NFR-COM-002 | Razor and site.css | Edge verified associated labels, keyboard focus and activation, and responsive pager layout at 1280, 375, and 320 CSS px. | VERIFIED FOR LESSON SLICE | Evidence covers the Lesson 03 public catalog. |
 | AC-001 / AC-010               | Catalog and automated checks      | All 17 authored automated regression cases passed.                                                                                                    | PARTIAL                   | Final-system acceptance remains open.                                                                                                  |
 
@@ -165,7 +165,7 @@ Source inspection performed on 2026-12-04 against the `lesson-02` repository bra
 - Test duration: 47.8 seconds.
 - Direct-controller regression cases: 14 passed.
 - HTTP integration cases: 3 passed.
-- Commit reference: `7883e5a` — Lesson 03: Implemented and Verified.
+- Implementation commit: `7883e5a` — Lesson 03: Implemented and Verified. Evidence update: `cc4e133` — Lesson 03: Complete verification evidence.
 
 ### Automated Verification
 
@@ -220,7 +220,7 @@ The automated regression suite passed using isolated SQL Server databases.
 ### Follow-up Verification on Lesson 03
 
 - The build succeeded outside the sandbox with 0 warnings and 0 errors. The isolated SQL Server suite passed 17 of 17 in 48 seconds with 0 failures and 0 skipped. Read-only connectivity to the original `CampusEventsDb` succeeded.
-- `CampusEventsDb` has five Events and records migration `20261204173508_InitialCemsCatalog`. SQL Server reported `is_disabled = 0` and `is_not_trusted = 0` for `CK_Events_StartBeforeEnd`, `CK_Events_CapacityPositive`, `FK_Events_Categories_CategoryId`, and `FK_Events_AspNetUsers_OrganizerId`. Both FKs reported `NO_ACTION`. No delete was attempted.
+- At this checkpoint, `CampusEventsDb` had five Events and recorded migration `20261204173508_InitialCemsCatalog`. SQL Server reported `is_disabled = 0` and `is_not_trusted = 0` for `CK_Events_StartBeforeEnd`, `CK_Events_CapacityPositive`, `FK_Events_Categories_CategoryId`, and `FK_Events_AspNetUsers_OrganizerId`. Both FKs reported `NO_ACTION`. No delete was attempted.
 - Headless Edge used `CampusEventsL03Pagination` in the Testing environment with Development seeding disabled. The HTTP-only app logged that the HTTPS redirect port could not be determined.
 - `/Events` returned HTTP 200 with Library Research Night followed by Career Networking Lunch and “Showing 1–2 of 2 events.” Search Library, Academic alone, and Library plus Academic returned only Library Research Night. Student Center returned only Career Networking Lunch. Social, Movie, Library plus Career, and an unmatched search returned HTTP 200 with the empty state and no pager. The existing `CampusEventsL02EmptyCheck` also returned HTTP 200 with zero cards and no pager.
 - Details IDs 1 and 2 returned HTTP 200. Draft ID 3 and missing ID 999999 returned HTTP 404 with Event Not Found. `/Events/NoSuchAction` returned HTTP 404. `/css/site.css` returned HTTP 200 as `text/css`.
@@ -262,14 +262,14 @@ Each database received the existing migration before setup. Read-only SQL querie
 - `dotnet build` succeeded in 2.41 seconds with 0 warnings and 0 errors.
 - `dotnet test` passed all 17 discovered cases in 47 seconds with 0 failures and 0 skipped.
 - Post-suite SQL inspection confirmed zero isolated test databases and zero manual seed databases. The original catalog still has five Events. The private pagination catalog has five Events, zero practice records and one applied migration.
-- `git diff --check` passed. Only `RTM.md` differs from the Lesson 03 commit. No untracked files were reported by Git.
+- `git diff --check` passed. At the time of this check, only `RTM.md` differed from implementation commit `7883e5a`. No untracked files were reported by Git.
 
 ---
 
 ## CEMS Lesson 4 — Working Traceability Evidence
 
 Date: 2026-12-04
-Branch / commit: `lesson-04`; Lesson 04 commit pending approval. Clean baseline `cc4e133`, with implementation commit `7883e5a` in its history.
+Branch / commit: `lesson-04` / `093e8ee` — Lesson 04: Implemented and Verified. Baseline `cc4e133`, with implementation commit `7883e5a` in its history.
 Application / test target: net10.0
 Database environment: SQL Server LocalDB; disposable populated upgrade copy, fresh legacy-conflict database, and fixture-owned SQL Server databases
 Automated results: 25 discovered / 25 executed / 25 passed / 0 failed / 0 skipped
@@ -342,7 +342,7 @@ The lesson's prose describes ten inherited catalog cases in one place. The actua
 
 ### Evidence Context
 
-- Execution date: 2026-12-04. Branch: `lesson-05`; previous committed baseline `093e8ee`. Lesson 05 changes remain unstaged.
+- Execution date: 2026-12-04. Branch: `lesson-05`. Commit: `6d380aa` — Lesson 05: Implemented and Verified. Previous baseline: `093e8ee`.
 - Environment: Windows, net10.0, ASP.NET Core Development, Edge over local HTTPS, and SQL Server LocalDB. Organizer and Participant sessions were exercised separately; no classroom credential or authentication cookie was recorded.
 - `dotnet build`: PASS, 0 warnings, 0 errors. `dotnet test --no-build --logger "console;verbosity=normal"`: 36 executed, 36 passed, 0 failed, 0 skipped; 2.0595 minutes reported by the runner (about 123.6 seconds).
 - The original database had six Events before verification, including a pre-existing Workshop Draft at ID 6. Its duplicate was excluded only from the disposable copy. The disposable starting state for Create consisted of five inherited seed-owned Events and an independently owned Draft at ID 7.
@@ -361,3 +361,48 @@ The lesson's prose describes ten inherited catalog cases in one place. The actua
 | Public catalog | Baseline catalog showed only Library Research Night and Career Networking Lunch. The created Draft and missing Details returned 404; Published Details returned 200. Title and location searches, Category-only and combined filters, retained criteria, and the empty-result message passed. | PASS |
 | Pagination regression | The guarded private dataset produced 54 public matches. All IDs across pages matched SQL ordering by StartDateTime and ID, including ties. Default size 10 and explicit 10, 25, 50 passed. First/Previous/Next/Last retained search, Category and size. Page 0, -3 and abc normalized to page 1; filtered 999 clamped to the last page. Sizes 11 and abc returned 400. Apply filters reset to page 1 and Clear retained page size 25 only. | PASS |
 | Cleanup | The professor's guarded cleanup removed all 52 practice rows. The verification database was removed after checking its seven remaining rows and synthetic ownership. LocalDB showed zero Lesson 05 disposable databases and zero fixture-owned databases. Temporary startup code and process-scoped configuration were removed. | PASS |
+
+---
+
+## Lessons 01–05 Repository Compliance Audit
+
+Date: 2026-12-04. Branch: `lesson-05`. Committed baseline: `6d380aa`. SRS v1.3.3 remains the approved baseline; CR-005 in v1.4.0 remains proposed.
+
+### Lesson Checkpoints and Requirements
+
+| Lesson | Source and existing evidence reviewed | Audit result |
+| --- | --- | --- |
+| 01 | Relative solution/project structure, MVC routing, initial Events View and controller, shared layout/CSS, and the one historical controller test at `24fd79b`. | Initial scope and recorded evidence consistent. The temporary title and its test were superseded by Lesson 02. |
+| 02 | Domain mapping, initial migration, retained checks and restricted foreign keys, resilient Development seeding, catalog and Details, migration-backed test fixture. | Verified behavior retained. The prescribed automated seed regression remains NOT EXECUTED because its source was not supplied. All three documented manual seed scenarios remain PASS. |
+| 03 | Search and Category predicates, count, bounded ordering, page-size/error handling, pagination links, and controller/HTTP tests. | FR-SRH-001–003 and FR-SRH-005–009 verified for the current catalog slice; FR-SRH-004 remains partial and FR-SRH-008 remains deferred. Executed SQL re-confirmed NFR-PER-002 for public paging. |
+| 04 | Identity schema, Identity services and middleware, account actions, trusted-only roles, antiforgery, safe return URLs, and legacy conflict checks. | Account behavior verified for the current slice, including protected Participant access. Full FR-ACC-006 coverage depends on later protected workflows. Prior migration/provisioning evidence retained. |
+| 05 | Role and owner scopes, allowlisted input, Draft creation and eligible Edit, validation, guarded assignments, denial responses, and Organizer HTTP tests. | FR-EVT-001–003 and FR-EVT-005 verified for their Lesson 05 behaviors. FR-EVT-004 and FR-EVT-006, UC-005 and final acceptance remain partial as applicable. No required current-lesson implementation discrepancy identified. |
+
+Publication, cancellation, draft deletion, Event registration/capacity, Organizer registration oversight and Administrator workflows remain deferred. Final AC-005, AC-010, and AC-011 cover behavior beyond this checkpoint, and AC-012 requires deployment. The README now documents the local setup needed for AC-013.
+
+### Reproducibility and Repository Hygiene
+
+| Verification | Result |
+| --- | --- |
+| Public committed baseline | Anonymous HTTPS clone of `origin/lesson-05` into a disposable folder resolved to `6d380aa`. Restore succeeded, build reported 0 warnings and 0 errors, and the suite passed all 36 cases, 0 failed and 0 skipped, in 2.1025 minutes (about 126.2 seconds). |
+| Corrected working tree | Separate `dotnet restore`, `dotnet build`, and `dotnet test --no-build --logger "console;verbosity=normal"` succeeded. Build reported 0 warnings and 0 errors. All 36 cases passed, 0 failed and 0 skipped, in 1.9659 minutes (about 118.0 seconds). These unstaged documentation and ignore-rule changes were outside the cloned baseline. |
+| Project configuration | Both projects target net10.0. The solution, project reference, and test-host content roots are relative to the solution tree. EF Core, Identity EF integration, MVC testing and the local EF tool use 10.0.13. Both migrations applied on the disposable database. |
+| Tracked files and available history | Reviewed 93 distinct reachable Git blobs. No actual classroom passwords, connection credentials, tokens, cookies, private keys, production secrets, real participant data, databases, generated build folders, or temporary verification artifacts were found in the audited history. Literal test credentials belong to isolated synthetic accounts. |
+| Ignore rules and cleanup | Added SQL Server backup, log-backup and export suffixes to `.gitignore`. Git verified the exclusions. LocalDB showed zero fixture-owned and zero audit databases after cleanup. No writes were made to `CampusEventsDb`. |
+
+### Browser Compatibility and Performance
+
+- Browser availability: Microsoft Edge 158.0.4370.45 was installed; Chrome and Firefox were absent from the checked installation paths and registry. Prior Edge observations remain in the lesson sections. Fresh audit checks ran in Brave 158.1.100.62 (Chromium 158.0.8127.108) on 2026-12-04 over local HTTPS. Home/Privacy, browse, title/location search, Category filtering, paginated navigation with retained criteria, Published Details, registration, login, logout, protected Participant access, Organizer Manage, invalid Create feedback with retained Title, valid Create/Edit, and associated labels passed. Keyboard focus and lack of horizontal overflow were observed at 375 and 1280 CSS px. This adds a second Chromium-based browser; acceptance with the course-approved browser set remains open under NFR-COM-001.
+- Performance environment: Windows, .NET SDK 10.0.400, Development, SQL Server LocalDB, and the committed application at `6d380aa`. The disposable dataset had 500 Events, 402 Published/upcoming, and no Event registrations. Each route received three warmups and 20 sequential local HTTPS requests; curl measured elapsed time through receipt of the full HTML response. All timed responses were HTTP 200. EF command logs showed eligibility and text/Category filtering, `COUNT(*)`, `ORDER BY StartDateTime, Id`, and `OFFSET … FETCH NEXT`.
+
+| Route | Median | p95 | Max | Evidence |
+| --- | --- | --- | --- | --- |
+| Public browse, default size | 11.8 ms | 17.9 ms | 24.3 ms | PARTIAL — NFR-PER-001 |
+| Filtered browse, page 8, size 25 | 13.2 ms | 14.8 ms | 17.3 ms | PARTIAL — NFR-PER-001 |
+| Published Details | 10.2 ms | 16.3 ms | 24.4 ms | PARTIAL — NFR-PER-001 |
+
+The timings cover local HTML requests before the browser verification created an extra Draft. The final performance scenario still requires up to 2,000 current registrations and the approved environment.
+
+### Capstone Rubric Checkpoint
+
+The public repository has the solution, source, ignore rules, EF migrations, the test project, one cumulative root RTM, and incremental lesson history. The README now covers reproducible local setup and test execution. GitHub still advertises `lesson-01` as the default branch; point it at the completed application branch before final submission. Remaining submission work includes a completed RTM, CI and CD workflows, deployment and a working README deployment URL, fresh clone verification on the final submission branch, the deployed demo video and the code-walkthrough video.
