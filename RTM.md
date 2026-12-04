@@ -263,3 +263,63 @@ Each database received the existing migration before setup. Read-only SQL querie
 - `dotnet test` passed all 17 discovered cases in 47 seconds with 0 failures and 0 skipped.
 - Post-suite SQL inspection confirmed zero isolated test databases and zero manual seed databases. The original catalog still has five Events. The private pagination catalog has five Events, zero practice records and one applied migration.
 - `git diff --check` passed. Only `RTM.md` differs from the Lesson 03 commit. No untracked files were reported by Git.
+
+---
+
+## CEMS Lesson 4 — Working Traceability Evidence
+
+Date: 2026-12-04
+Branch / commit: `lesson-04`; Lesson 04 commit pending approval. Clean baseline `cc4e133`, with implementation commit `7883e5a` in its history.
+Application / test target: net10.0
+Database environment: SQL Server LocalDB; disposable populated upgrade copy, fresh legacy-conflict database, and fixture-owned SQL Server databases
+Automated results: 25 discovered / 25 executed / 25 passed / 0 failed / 0 skipped
+Manual observations: Edge over HTTPS on 2026-12-04; isolated browser sessions; 1280, 375, and 320 CSS px as applicable
+
+| SRS reference | Implementation | Check | Result |
+| --- | --- | --- | --- |
+| UC-002, FR-ACC-001–002 | Register action and Identity store | Registration and duplicate email | PASS — valid POST redirected 302 to Events with confirmation while signed out. Duplicate and invalid submissions redisplayed the form with HTTP 200; SQL showed one public registration and zero elevated memberships. |
+| FR-ACC-003–004 | Login and SignInManager | Valid and invalid credentials | PASS — valid POST redirected 302 and subsequent protected GET returned 200. Unknown-email and wrong-password POSTs both returned 200 with identical “Invalid login attempt.” feedback. |
+| FR-ACC-005, NFR-SEC-003 | Logout POST | Logout and CSRF protection | PASS — missing-token POST returned 400 and the session stayed active. Valid POST redirected 302 to Events; the next protected GET redirected to Login. |
+| FR-ACC-006, BR-AUT-001, BR-AUT-004 | Protected endpoints | Anonymous and role access | PASS — anonymous Participant GET redirected 302 to Login. Participant, Organizer, and Administrator each saw their own authenticated name. The test-only Organizer probe returned 403 to an ordinary account and 200 to an Organizer. |
+| FR-ACC-007 | Local return URL processing | Local and external return URL | PASS — local Login POST redirected 302 to Participant; external return value redirected 302 to local Events. |
+| NFR-SEC-001–002 | Identity configuration and roles | Migration and protected access | PASS — disposable upgrade preserved the user key, Event references, and constraints. Development seeded exactly the two elevated memberships; a conflicting legacy Administrator email blocked provisioning. |
+| NFR-SEC-004–005 | Secrets and safe error responses | Source review and UI errors | PASS — classroom credentials were configured in the existing Development user-secrets store. Authenticated AccessDenied returned explanatory HTTP 403 HTML. A controlled Production failure returned generic HTTP 500 HTML without a stack trace or database details. |
+| AC-002, AC-010 | Account and regression suites | HTTP, database and browser checks | PASS FOR LESSON SLICE — all 25 cases passed, including the eight added authentication cases and all 17 inherited cases. The HTTPS account and retained catalog scenarios passed. |
+
+Migration upgrade: `20261204204059_AddIdentityAuthentication`. EF tooling, the Identity EF package, and EF Core use 10.0.13. Up adds 13 Identity account columns, six Identity tables, and the associated indexes. Down removes those additions. The populated copy retained one user, five Events, and three Categories. The `seed-organizer-001` key and display name were unchanged, and Events 1–5 retained their Organizer and Category foreign-key values. Both Event foreign keys retained `NO_ACTION`; both checks remained enabled and trusted. SQL showed an unchanged unique user primary key, a nonunique normalized-email index and a filtered unique normalized-username index. Legacy normalized username/email, password hash, security stamp, and concurrency stamp were initially NULL; required Boolean and failure-count fields defaulted to zero. Development seeding then populated normalized fields and password/security-stamp metadata, with Organizer and Administrator linked to their stable IDs. At the end of the disposable rehearsal, the original Development database still had only `InitialCemsCatalog`. The approved upgrade is recorded below.
+
+### Automated Verification
+
+| Verification | Observed result |
+| --- | --- |
+| `dotnet build` | PASS, 0 warnings, 0 errors. Final build after removal of temporary pagination code succeeded in 2.03 seconds. |
+| `dotnet test --no-build --list-tests` | 25 cases across 16 methods: eight authentication HTTP methods and eight inherited methods. |
+| `dotnet test --no-build --logger "console;verbosity=normal"` | 25 passed, 0 failed, 0 skipped, approximately 87 seconds. |
+| Fixture cleanup | Post-suite LocalDB metadata showed zero fixture-owned databases. |
+
+### Manual Verification
+
+| Scenario | Observed evidence | Result |
+| --- | --- | --- |
+| Legacy Administrator email conflict | A different user ID with the configured address and an empty normalized email caused Development startup to abort before role provisioning. SQL showed zero roles and memberships. The conflict row was removed. | PASS |
+| Required inputs, confirmation mismatch and password policy | Each Register POST returned 200 with validation feedback. SQL showed only the successful public registration. | PASS |
+| Session and role navigation | Anonymous navigation exposed Register and Login. Authenticated sessions showed Participant and Logout; elevated labels matched membership. All three accounts saw their own identity and the protected-page message. | PASS |
+| Form accessibility and responsive layout | Register and Login labels were associated with their inputs. Tab reached the inputs and submit buttons with visible focus. At 1280 and 375 CSS px, forms had no horizontal overflow and the Logout button remained visible for both elevated accounts. | PASS |
+| Retained public catalog and Details | Signed-out and signed-in Events GET returned the same two eligible Events in order. Library plus Academic returned one match; Movie plus Social returned the empty state. Unsupported size 11 returned 400. Malformed, zero, negative, and above-range pages normalized. Published Details returned 200; Draft and missing IDs returned 404. | PASS |
+| Retained pagination | With 52 practice Events and 54 public matches, sizes 10, 25, and 50 rendered 6, 3, and 2 pages. First, Previous, Next, and Last retained text, Category, and size. Filtered bounds and result ranges were correct. Apply filters reset to page 1 and Clear retained size. All four links were keyboard-focusable, and the pager wrapped at 320 CSS px without horizontal overflow. | PASS |
+| Temporary data cleanup | The guarded cleanup removed 52 practice rows and left five Events in the verification copy. Both disposable Lesson 04 databases were removed. Before the approved original-database upgrade, a read-only check confirmed five Events owned by `seed-organizer-001` and only the original migration. | PASS |
+
+The lesson's prose describes ten inherited catalog cases in one place. The actual Lesson 03 inventory contained 17 and was retained in full. The prescribed Lesson 02 automated seed regression remains recorded as not executed because its source was not supplied.
+
+### Approved Upgrade of the Original Development Database
+
+| Check | Observed result |
+| --- | --- |
+| Target and backup | SQL Server LocalDB reported `DB_NAME() = CampusEventsDb`. A copy-only backup with checksums was taken before the upgrade and passed `RESTORE VERIFYONLY WITH CHECKSUM`. The backup and pre-upgrade snapshots were saved outside the repository. |
+| Baseline | User `seed-organizer-001` (Campus Events Office) owned Events 1–5. Their Category IDs were 1, 3, 2, 2, and 3, respectively. Categories were 1 Academic, 2 Social, and 3 Career. EF history contained only `20261204173508_InitialCemsCatalog`. |
+| EF Core upgrade | The professor's database-update command ran with the pinned `dotnet-ef` 10.0.13 tool and a process-scoped Development connection targeting `CampusEventsDb`. History then contained `20261204173508_InitialCemsCatalog` and `20261204204059_AddIdentityAuthentication`. |
+| Data and constraints | The pre/post-upgrade user, Event, and Category snapshots matched. All five Organizer and Category references also matched after Development provisioning. `CK_Events_CapacityPositive` and `CK_Events_StartBeforeEnd` retained their definitions and were enabled and trusted. Both Event foreign keys remained enabled and trusted with `NO_ACTION`. |
+| Development provisioning | Startup used the configured user secrets. `seed-organizer-001` received Organizer and `seed-administrator-001` received Administrator. Both had normalized Identity fields, a password hash, and a security stamp. SQL showed one verification Participant with zero elevated memberships. |
+| HTTPS account verification | Registration redirected 302 to Events with confirmation and left the visitor signed out. Login redirected 302 to the local Participant page, which returned 200 and displayed the authenticated identity. Missing-token logout returned 400 and preserved the session. Valid logout redirected 302 to Events, and the next Participant request redirected 302 to Login. Both elevated accounts also logged in and reached Participant over HTTPS. |
+| Retained catalog | Events returned the same two eligible Events when signed out and signed in. Draft, Cancelled, and past Events were excluded. Published Details returned 200 and Draft Details returned 404. |
+| Final build and tests | `dotnet build` passed in 1.44 seconds with 0 warnings and 0 errors. `dotnet test` passed all 25 cases in 82 seconds with 0 failures and 0 skipped. The post-suite LocalDB query found zero fixture-owned databases, and the original catalog still had all five Events. |
