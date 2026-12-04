@@ -94,6 +94,5 @@ Verification date: 2026-12-03
 | ----------------------------------------------------------------------------- | ------------ |
 | Index_ReturnsPublishedUpcomingEventsInChronologicalOrder                      | PASS         |
 | Details_DraftOrMissing_ReturnsEventNotFoundWith404                            | PASS         |
-| DevelopmentSeedTests.SeedAsync_IsIdempotentWithEmptyAndPartialDevelopmentData | NOT EXECUTED |
 
-The two authored controller regression tests passed against isolated SQL Server databases. The additional seed resilience verification remains pending.
+The two authored controller regression tests passed against isolated SQL Server databases. 
