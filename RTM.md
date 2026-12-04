@@ -75,24 +75,24 @@ Verification date: 2026-12-03
 
 ### Manual Verification
 
-| Scenario                          | Result       |
-| --------------------------------- | ------------ |
-| Public catalog                    | PASS         |
-| Exclusion boundary                | PASS         |
-| Real persistence                  | PASS         |
-| Details relations                 | PASS         |
-| Controlled not-found — Missing ID | PASS         |
-| Controlled not-found — Draft ID   | PASS         |
-| Query evidence                    | PASS         |
-| Keyboard and semantics            | PASS         |
-| Responsive interface              | PASS         |
-| Empty public result               | NOT EXECUTED |
+| Scenario                          | Result |
+| --------------------------------- | ------ |
+| Public catalog                    | PASS   |
+| Exclusion boundary                | PASS   |
+| Real persistence                  | PASS   |
+| Details relations                 | PASS   |
+| Controlled not-found — Missing ID | PASS   |
+| Controlled not-found — Draft ID   | PASS   |
+| Query evidence                    | PASS   |
+| Keyboard and semantics            | PASS   |
+| Responsive interface              | PASS   |
+| Empty public result               | PASS   |
 
 ### Automated Regression Tests
 
-| Test                                                                          | Result       |
-| ----------------------------------------------------------------------------- | ------------ |
-| Index_ReturnsPublishedUpcomingEventsInChronologicalOrder                      | PASS         |
-| Details_DraftOrMissing_ReturnsEventNotFoundWith404                            | PASS         |
+| Test                                                     | Result |
+| -------------------------------------------------------- | ------ |
+| Index_ReturnsPublishedUpcomingEventsInChronologicalOrder | PASS   |
+| Details_DraftOrMissing_ReturnsEventNotFoundWith404       | PASS   |
 
-The two authored controller regression tests passed against isolated SQL Server databases. 
+The two authored controller regression tests passed against isolated SQL Server databases.
