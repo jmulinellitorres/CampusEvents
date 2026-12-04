@@ -1,3 +1,4 @@
+
 using CampusEvents.Controllers;
 using CampusEvents.Data;
 using CampusEvents.Models;
@@ -18,13 +19,13 @@ public class EventsControllerTests
 	{
 		var clock = new FakeTimeProvider(new DateTimeOffset(2026, 4, 15, 16, 0, 0, TimeSpan.Zero));
 		var zone = TimeZoneInfo.CreateCustomTimeZone(
-				"CemsFixedUtcMinus4", TimeSpan.FromHours(-4), "CEMS fixed UTC-04 test zone", "CEMS fixed UTC-04 test zone");
+						"CemsFixedUtcMinus4", TimeSpan.FromHours(-4), "CEMS fixed UTC-04 test zone", "CEMS fixed UTC-04 test zone");
 		clock.SetLocalTimeZone(zone);
 		return clock;
 	}
 
 	private static Event MakeEvent(string title, EventStatus status, DateTime start,
-			int categoryId, string organizerId, string location = "Campus Student Center")
+					int categoryId, string organizerId, string location = "Campus Student Center")
 	{
 		return new Event
 		{
@@ -42,12 +43,14 @@ public class EventsControllerTests
 	}
 
 	private static EventsController CreateController(
-			ApplicationDbContext context, FakeTimeProvider clock, string queryString = "")
+					ApplicationDbContext context, FakeTimeProvider clock, string queryString = "")
 	{
 		var httpContext = new DefaultHttpContext();
 		httpContext.Request.QueryString = new QueryString(queryString);
 
-		var controller = new EventsController(NullLogger<EventsController>.Instance, context, clock)
+		// This direct-action fixture exercises anonymous catalog methods only.
+		// Organizer actions are exercised through real Identity HTTP hosts below.
+		var controller = new EventsController(NullLogger<EventsController>.Instance, context, clock, null!)
 		{
 			ControllerContext = new ControllerContext
 			{
@@ -96,11 +99,11 @@ public class EventsControllerTests
 			await arrange.SaveChangesAsync();
 
 			arrange.Events.AddRange(
-					MakeEvent("Later Workshop", EventStatus.Published, now.AddDays(10), category.Id, organizer.Id),
-					MakeEvent("Earlier Seminar", EventStatus.Published, now.AddDays(2), category.Id, organizer.Id),
-					MakeEvent("Draft Planning", EventStatus.Draft, now.AddDays(3), category.Id, organizer.Id),
-					MakeEvent("Cancelled Mixer", EventStatus.Cancelled, now.AddDays(4), category.Id, organizer.Id),
-					MakeEvent("Past Panel", EventStatus.Published, now.AddDays(-2), category.Id, organizer.Id));
+							MakeEvent("Later Workshop", EventStatus.Published, now.AddDays(10), category.Id, organizer.Id),
+							MakeEvent("Earlier Seminar", EventStatus.Published, now.AddDays(2), category.Id, organizer.Id),
+							MakeEvent("Draft Planning", EventStatus.Draft, now.AddDays(3), category.Id, organizer.Id),
+							MakeEvent("Cancelled Mixer", EventStatus.Cancelled, now.AddDays(4), category.Id, organizer.Id),
+							MakeEvent("Past Panel", EventStatus.Published, now.AddDays(-2), category.Id, organizer.Id));
 			await arrange.SaveChangesAsync();
 		}
 
@@ -110,7 +113,7 @@ public class EventsControllerTests
 		var model = Assert.IsType<EventSearchViewModel>(view.Model);
 
 		Assert.Collection(model.Events, item => Assert.Equal("Earlier Seminar", item.Title),
-				item => Assert.Equal("Later Workshop", item.Title));
+						item => Assert.Equal("Later Workshop", item.Title));
 		Assert.Equal(2, model.TotalCount);
 		Assert.Equal(1, model.TotalPages);
 		Assert.Equal(10, model.PageSize);
@@ -176,13 +179,13 @@ public class EventsControllerTests
 			academicId = academic.Id;
 
 			arrange.Events.AddRange(
-					MakeEvent("Library Workshop", EventStatus.Published, now.AddDays(2), academic.Id, organizer.Id),
-					MakeEvent("Study Skills", EventStatus.Published, now.AddDays(3), academic.Id, organizer.Id, "Library Annex"),
-					MakeEvent("Library Mixer", EventStatus.Published, now.AddDays(4), social.Id, organizer.Id),
-					MakeEvent("Library Draft", EventStatus.Draft, now.AddDays(5), academic.Id, organizer.Id),
-					MakeEvent("Library Cancelled", EventStatus.Cancelled, now.AddDays(6), academic.Id, organizer.Id),
-					MakeEvent("Library Archive", EventStatus.Published, now.AddDays(-2), academic.Id, organizer.Id),
-					MakeEvent("Career Fair", EventStatus.Published, now.AddDays(7), academic.Id, organizer.Id));
+							MakeEvent("Library Workshop", EventStatus.Published, now.AddDays(2), academic.Id, organizer.Id),
+							MakeEvent("Study Skills", EventStatus.Published, now.AddDays(3), academic.Id, organizer.Id, "Library Annex"),
+							MakeEvent("Library Mixer", EventStatus.Published, now.AddDays(4), social.Id, organizer.Id),
+							MakeEvent("Library Draft", EventStatus.Draft, now.AddDays(5), academic.Id, organizer.Id),
+							MakeEvent("Library Cancelled", EventStatus.Cancelled, now.AddDays(6), academic.Id, organizer.Id),
+							MakeEvent("Library Archive", EventStatus.Published, now.AddDays(-2), academic.Id, organizer.Id),
+							MakeEvent("Career Fair", EventStatus.Published, now.AddDays(7), academic.Id, organizer.Id));
 			await arrange.SaveChangesAsync();
 		}
 
@@ -192,7 +195,7 @@ public class EventsControllerTests
 		var model = Assert.IsType<EventSearchViewModel>(view.Model);
 
 		Assert.Collection(model.Events, item => Assert.Equal("Library Workshop", item.Title),
-				item => Assert.Equal("Study Skills", item.Title));
+						item => Assert.Equal("Study Skills", item.Title));
 		Assert.Equal(2, model.TotalCount);
 		Assert.Equal(1, model.TotalPages);
 		Assert.Equal(" Library ", model.Search);
@@ -205,7 +208,7 @@ public class EventsControllerTests
 	[InlineData(25, 3, 5)]
 	[InlineData(50, 2, 5)]
 	public async Task Index_Pagination_UsesAllowedSizesAndStablePageBoundaries(
-			int pageSize, int expectedPages, int expectedLastPageCount)
+					int pageSize, int expectedPages, int expectedLastPageCount)
 	{
 		var clock = FixedClock();
 		var now = clock.GetLocalNow().DateTime;
@@ -226,7 +229,7 @@ public class EventsControllerTests
 			for (var number = 1; number <= 55; number++)
 			{
 				arrange.Events.Add(MakeEvent($"Campus Workshop {number:00}", EventStatus.Published,
-						now.AddDays(1 + (number - 1) / 2), category.Id, organizer.Id));
+								now.AddDays(1 + (number - 1) / 2), category.Id, organizer.Id));
 			}
 			await arrange.SaveChangesAsync();
 		}
@@ -243,7 +246,7 @@ public class EventsControllerTests
 		Assert.Equal(pageSize, last.PageSize);
 		Assert.Equal(new[] { 10, 25, 50 }, last.PageSizeOptions);
 		Assert.True(last.Events.Zip(last.Events.Skip(1), (a, b) => a.StartDateTime < b.StartDateTime ||
-				(a.StartDateTime == b.StartDateTime && a.Id < b.Id)).All(ordered => ordered));
+						(a.StartDateTime == b.StartDateTime && a.Id < b.Id)).All(ordered => ordered));
 
 		controller.Request.QueryString = new QueryString($"?page=0&pageSize={pageSize}");
 		var firstView = Assert.IsType<ViewResult>(await controller.Index(null, null, 0, pageSize));
@@ -276,10 +279,10 @@ public class EventsControllerTests
 			for (var number = 1; number <= 11; number++)
 			{
 				arrange.Events.Add(MakeEvent($"Academic Workshop {number:00}", EventStatus.Published,
-						now.AddDays(number), category.Id, organizer.Id));
+								now.AddDays(number), category.Id, organizer.Id));
 			}
 			arrange.Events.Add(MakeEvent("Social Workshop", EventStatus.Published,
-					now.AddDays(1), category.Id, organizer.Id, "Remote Campus"));
+							now.AddDays(1), category.Id, organizer.Id, "Remote Campus"));
 			await arrange.SaveChangesAsync();
 		}
 
@@ -334,8 +337,8 @@ public class EventsControllerTests
 			academicId = academic.Id;
 
 			arrange.Events.AddRange(MakeEvent("Secret Research", EventStatus.Draft,
-							now.AddDays(3), academic.Id, organizer.Id), MakeEvent("Public Seminar", EventStatus.Published,
-							now.AddDays(4), academic.Id, organizer.Id));
+											now.AddDays(3), academic.Id, organizer.Id), MakeEvent("Public Seminar", EventStatus.Published,
+											now.AddDays(4), academic.Id, organizer.Id));
 			await arrange.SaveChangesAsync();
 		}
 
