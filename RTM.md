@@ -465,3 +465,94 @@ Final SQL inspection confirmed that the temporary Draft and Organizer account we
 Git diff check: PASS.
 
 The current-Registration count condition for Draft deletion and the current-Registration capacity floor for Published Edit remain PARTIAL, as prescribed by Lesson 06.
+
+---
+
+## Lesson 07 — Participant Registration, Capacity, and Reliability
+
+### SRS Traceability Matrix Update with Evidence
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| `UC-003`; `FR-REG-001`–`FR-REG-005`; `BR-REG-001`–`BR-REG-004` | `Registration`, `RegistrationService`, protected Register POST, SQL Server indexes/transaction | SQL uniqueness, 3 relational cases, protected HTTP cases, manual 1–5 and 14, and observed SQL lock wait passed. | VERIFIED FOR LESSON SLICE | Final seat persisted once. |
+| `UC-004`; `FR-REG-006`–`FR-REG-008`; `BR-REG-005`–`BR-REG-006` | Mine, owner-scoped Cancel, derived counts | Mine scope, foreign and own cancellation, started and future Cancelled cases passed in manual 6–10. | VERIFIED FOR LESSON SLICE | Fixed-clock HTTP confirmed equality refusal. |
+| `FR-SRH-004`; `FR-SRH-008` | Details view model and persisted counts; retained Cancelled visibility | Direct Details case and HTTPS Details checks passed. Counts updated after Register and Cancel. | VERIFIED FOR LESSON SLICE | Published/Cancelled returned 200. Draft/missing returned 404. |
+| `FR-EVT-011`; `BR-EVT-008` | Transactional Draft Delete POST and Registration existence check | HTTP regression and manual 11 preserved the Draft and its current row. | VERIFIED FOR LESSON SLICE | An unregistered Draft still deleted. |
+| `FR-EVT-004`; `FR-EVT-006`; `BR-EVT-009` | Owned Edit transaction and current Registration count floor | Capacity-floor, ordered and competing HTTP cases plus manual 12–15 passed. | VERIFIED FOR LESSON SLICE | Owner/status retention and coordinated count checks observed. |
+| `NFR-REL-001`–`NFR-REL-003`; `AC-005`; `AC-009` | SQL Server persistence, constraints, coordinated writers, controlled rejections | Migration and direct SQL constraint probes passed. Rejected and racing writes preserved the invariant. | PARTIAL | Evidence covers Registration and current Organizer workflows. |
+| `AC-004` | Participant Register, Mine, Cancel | Registration, Mine and cancellation produced the expected HTTPS and SQL outcomes. | VERIFIED FOR LESSON SLICE | Edge keyboard workflow also passed. |
+| `AC-010` | Existing cumulative test suite plus added registration tests | 69 discovered/executed/passed, 0 failed, 0 skipped. All 56 inherited cases retained. | PARTIAL | Broader final-system test coverage remains open. |
+| `FR-ACC-006` | Participant/Organizer authorization retained | Anonymous requests challenged, tokenless POST returned 400 and foreign cancellation returned 404. | PARTIAL | Administrator scope remains open. |
+
+### Evidence Context
+
+- Executed 2026-12-04, America/La_Paz (UTC−04). Branch `lesson-07`, accepted HEAD `53861b9`. Lesson 07 is unstaged.
+- Windows, .NET SDK 10.0.400, EF Core/Identity 10.0.13 and SQL Server LocalDB. Edge 158.0.4370.45 over HTTPS for keyboard/UI interaction. Direct HTTPS requests used independent authenticated sessions and real antiforgery tokens. SQL evidence used fresh connections.
+- Development fixture `CemsL07Manual_a83831b7ce0b4b8e9aa892bb74f7b337` used synthetic Participants A, B, C and the seeded Organizer. Manual observations ran about 20:29–20:32 local. Except the stated past and fixed-clock fixtures, Events were future-dated.
+
+### Migration and Database Integrity
+
+- EF migration `20261205002308_AddParticipantRegistrations` was inspected, including its designer and snapshot. It adds `Registrations(Id, UserId, EventId, CreatedAt)`, an identity primary key, `IX_Registrations_EventId` and unique `IX_Registrations_UserId_EventId` in that order. Both trusted FKs use `NO_ACTION` in SQL Server. Rollback targets the new table.
+- A copy-only checksum backup of `CampusEventsDb` passed `RESTORE VERIFYONLY WITH CHECKSUM` outside the repository. The populated rehearsal and the original migration completed using pinned `dotnet-ef` 10.0.13 in Release. Before/after snapshots matched for the seven Events, Categories, account identifiers/display names, role memberships and Event constraints.
+- Direct disposable SQL probes rejected a duplicate pair (2601), a missing Event FK (547), and deletion of a registered Event (547). The row count stayed unchanged after the probes.
+
+### Initial Application Checkpoint
+
+| Group | Observed checks | Result |
+| --- | --- | --- |
+| Application and database (5) | Build, HTTPS startup, applied migration, SQL constraints, inherited Event and Identity access. | PASS |
+| Event Details (8) | Capacity/count, anonymous Login link, eligible Register, confirmation and new counts, already-registered state, full state, Cancelled Details without Register, Draft/missing 404. | PASS |
+| My Registrations (8) | Navigation, current rows, foreign rows absent, own Cancel, released capacity, foreign refusal, started refusal, future Cancelled cancellation. | PASS |
+| Organizer (7) | Create, Publish/Cancel, unregistered Draft deletion, registered Draft refusal, Capacity floor, valid Capacity change, and retained ownership and protected-field safeguards. Edge also verified foreign Edit GET and POST 404 and a valid owned Edit with forged owner/status. SQL showed only Title and Capacity changed. | PASS |
+| Regression and interface (8) | Search/Category, sizes 10/25/50, invalid size 400, navigation/Login/POST Logout, named controls, visible focus, 375/1280 px layout, and status/alert feedback. | PASS |
+
+Checkpoint total: 36 PASS, 0 FAIL, 0 NOT EXECUTED. The Organizer follow-up ran in a separate disposable Development catalog at approximately 20:37 local. The owned Published ID 6 retained its owner, status and CreatedAt when Capacity increased 40 → 41. The foreign Draft ID 7 existed before both 404 probes and its full row stayed unchanged.
+
+### Automated Verification
+
+`dotnet --info` and `dotnet restore .\CampusEvents.slnx` ran. The default Debug output was locked by an existing app process. Release `dotnet build .\CampusEvents.slnx --no-restore -c Release` passed with 0 warnings and 0 errors. The test project ran with `-c Release --no-build --no-restore --list-tests` and then `--logger "console;verbosity=normal"`.
+
+| Inventory | Result |
+| --- | --- |
+| Retained and added | 56 inherited cases retained. Added 3 service, 1 direct Details and 9 HTTP cases, including two ordered Register/Edit cases. |
+| Discovery | 42 methods, 69 cases. 39 parameterized cases across 12 methods. |
+| Executed | 69 passed, 0 failed, 0 skipped in 4.8497 minutes. |
+| Case totals by class | Authentication HTTP 8, Events controller 15, Events HTTP 3, Organizer HTTP 40, Registration service 3. |
+
+Tests used isolated migrated LocalDB catalogs and the existing fixed UTC−04 clock. The separate exact-start HTTP verification set application-local time to 2026-04-15 12:00 UTC−04.
+
+### Manual Verification Evidence
+
+Event fixture starts were at 20:29 local: IDs 8–11 on Dec. 6–9, ID 12 on Dec. 3, and IDs 13–16 on Dec. 10–13. Status is Published unless Draft or Cancelled is specified. Registration numbers refer to persisted rows in the disposable catalog.
+
+| Scenario | Actor, actual HTTP response and feedback | Before → after SQL evidence | Result |
+| --- | --- | --- | --- |
+| 1. Valid enrollment and availability | A, Register 8 POST → 302 Details, then 200 with confirmation and already-registered state. | Capacity 2, 0 → 1 (row 1). Remaining 1. | PASS |
+| 2. Duplicate enrollment | A, Register 8 POST → 302 Details, duplicate alert. | Row 1 retained, count 1 → 1. Unique pair verified. | PASS |
+| 3. Full Event | B registered successfully. C’s Register 8 POST → 302 Details, Full alert. | Capacity 2, rows 1 → 1 and 2, then unchanged at count 2. | PASS |
+| 4. Ineligible Event | A, Register POSTs for Draft 10, Cancelled 11 and started 12 → 302 Events, unavailable alert. Draft Details 404. Fixed-clock Register 19 at exact start also returned 302 Events with the alert. | Capacity 2 and count 0 → 0 for each probe. | PASS |
+| 5. Anonymous or tokenless POST | Register 9 POST returned 302 Login for anonymous, 400 for signed-in A without a token. | Capacity 2 and count 0 → 0. | PASS |
+| 6. Mine scope | A and B each got Mine 200 with only their own rows. A’s separate Event 13 was absent from B’s page. | ID 8 rows 1 (A), 2 (B) remained. ID 13 row 3 belonged to A. | PASS |
+| 7. Own cancellation before start | A, Cancel row 1 POST → 302 Mine, success. Details 8 current count decreased. | ID 8 rows 1 and 2 → row 2. Capacity stayed 2. | PASS |
+| 8. Foreign cancellation | A, Cancel the existing B row 2 POST → 404. | ID 8 rows 1 and 2 both present before and after the probe. | PASS |
+| 9. Started cancellation | A, Cancel row 4 for Event 12 POST → 302 Mine, before-start refusal. Fixed-clock Cancel row 12 for Event 19 returned the same outcome at exact start. | Both targets retained their owned row and Capacity 2. | PASS |
+| 10. Cancelled Event before start | A, Cancel row 5 for Cancelled Event 11 POST → 302 Mine, success. | Capacity 2, row 5 → no rows. Event stayed Cancelled. | PASS |
+| 11. Draft deletion guard | Organizer, DeleteConfirmed 10 POST → 302 Manage, current-registration refusal. | Draft 10 and its anomalous row 6 remained. | PASS |
+| 12. Published Capacity floor | Organizer, Edit 8 POST with Capacity 1 → 200 Edit. Field error showed count 2 and retained attempted 1. | Capacity 2 and rows 2 and 7 unchanged. | PASS |
+| 13. Valid Capacity update | Organizer, Edit 8 POST with Capacity 3 → 302 Manage, updated feedback. | Capacity 2 → 3, rows 2 and 7 unchanged. All other Event fields matched. | PASS |
+| 14. Competing final seat | A and B concurrently POST Register 14. Both redirected 302 Details. A confirmed, B received Full. | Capacity 1, zero rows → one, row 8 owned by A. | PASS |
+| 15. Register versus Edit | B’s Register 15 returned 302 Details and confirmation. Organizer’s concurrent Edit to Capacity 1 returned 200 and the floor error. | Capacity stayed 2. A’s row 9 joined by B’s row 10, count 1 → 2. | PASS |
+| 16. Public and lifecycle regressions | Filtered catalog GETs at 10/25/50 returned 200, invalid size returned 400, and Cancelled Details returned 200. Organizer Create/Publish/Cancel/Delete and Logout POSTs redirected, and subsequent protected access challenged. | Event 17 moved Draft → Published → Cancelled. Empty Draft 18 was removed. | PASS |
+| 17. Accessible and keyboard UI | Edge Tab plus Enter/Space activated Login link, Register, My Registrations and Cancel. Details/Mine fit at 375 and 1280 px and showed named native POST controls and visible status feedback. | Event 9 Capacity 2; keyboard-created row 13 was removed by keyboard cancellation. | PASS |
+
+### SQL Server Lock Coordination
+
+In the disposable Development database, future Published Event 16 had Capacity 2 and zero rows. Session A (SPID **55**) held `UPDLOCK, HOLDLOCK` in one transaction. Session B (SPID **54**) submitted C’s authenticated Register POST and was still pending when SQL Server reported `LCK_M_U`, blocked by 55, with 248 ms recorded wait. Session A committed in the original connection. Session B returned HTTP 302 to Details and displayed confirmation. Fresh SQL showed Capacity 2 with one committed row, ID 11 for C. **PASS.**
+
+### Verification Notes
+
+All 17 manual scenarios passed. Earlier Edge harness timing/activation attempts were superseded by a successful keyboard run. The professor’s model filename is `Event.cs`; the inherited Event type resides in `Models/Events.cs`. The Lesson 06 unknown-status Edit guard was preserved with rollback. The automated examples were added to the existing suite, and the exact-start host was disposable verification code.
+
+### Database Verification and Cleanup
+
+The final original snapshot matched the pre-upgrade records, with seven inherited Events, zero verification Events and zero Registrations. The rehearsal/verification database, the separate Organizer follow-up catalog, and their temporary harnesses and Edge profiles were removed after verification. SQL reported zero open verification write transactions, zero Lesson 07 databases and zero fixture-owned test databases. Lesson 08, staging, commit and push remain outside this checkpoint.
