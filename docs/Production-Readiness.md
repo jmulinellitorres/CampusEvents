@@ -20,21 +20,23 @@ The SRS traceability record is maintained in
 
 ## Operational control register
 
-| Control ID   | Owner                     | Environment and artifact                               | Check / observation                                        | Status                     | Decision or next action                                     |
-| ------------ | ------------------------- | ------------------------------------------------------ | ---------------------------------------------------------- | -------------------------- | ----------------------------------------------------------- |
-| OPS-ACCOUNT  | Application maintainer    | Account endpoints and HTTP tests                       | Five requests per minute per path/IP partition implemented | NOT VERIFIED               | Execute limiter tests and approve production traffic policy |
-| OPS-HTTP-LOG | Application/host operator | HTTP logging middleware and restricted diagnostic sink | Metadata-only logging configured                           | NOT VERIFIED               | Verify 200/429/500 metadata and sensitive-value exclusions  |
-| OPS-SQL      | Deployment operator / DBA | Runtime and migration identities                       | LocalDB configuration reviewed                             | BLOCKED—HOST NOT SPECIFIED | Confirm separate production principals                      |
-| OPS-RECOVERY | Backup operator           | Isolated SQL recovery                                  | Pending rehearsal                                          | NOT VERIFIED               | Confirm restore access and target                           |
+| Control ID | Owner | Environment and artifact | Check / observation | Status | Decision or next action |
+| --- | --- | --- | --- | --- | --- |
+| OPS-ACCOUNT | Application maintainer | Local HTTP tests | Five POSTs per minute per resolved MVC action/IP, 429, Retry-After, replenishment and unchanged lockout behavior | VERIFIED locally | Approve production traffic policy. |
+| OPS-HTTP-LOG | Application/host operator | Local restricted sink | 200/429/500 carried method, path, final status and duration. Sensitive values were excluded. | VERIFIED locally | Approve production sink, access and retention. |
+| OPS-PRIV | Deployment operator / DBA / security owner | Local scoped database user and role probes | Read 500 Event rows, updated one then rolled back, and denied CREATE TABLE with 262. Dual-role reads preserved mutation ownership checks. | BLOCKED—HOST NOT SPECIFIED | Establish independent production authorities. |
+| OPS-SQL | Deployment operator / DBA | LocalDB and privilege matrix | Scoped local permission checks passed. | BLOCKED—HOST NOT SPECIFIED | Verify runtime and migration principals. |
+| OPS-SECRETS | Host security owner | Development user secrets and tracked inputs | Local configuration and repository inspection completed. | BLOCKED—HOST NOT SPECIFIED | Verify production secret custody, TLS, proxy trust and protected keys. |
+| OPS-SUPPLY | Release maintainer | NuGet.org and Release evidence | No direct/transitive advisories reported. TAR and CI ZIP digests recorded. | VERIFIED for Lesson 09 | Repeat checks for deployment. |
+| OPS-RECOVERY | Backup operator | Isolated LocalDB source and restore target | COPY_ONLY/CHECKSUM backup, VERIFYONLY and separate restore passed. | VERIFIED locally | Approve production backup and recovery policy. |
+
 
 ## Environment and configuration inventory
 
 The inherited application targets net10.0 and uses ASP.NET Core MVC,
 Identity, EF Core SQL Server and SQL Server LocalDB for Development.
 
-The accepted Lesson 08 environment used .NET SDK 10.0.400 and
-EF Core 10.0.13. Lesson 09 tooling and dependency versions must
-be confirmed during verification.
+Lesson 09 verified .NET SDK 10.0.400, runtime 10.0.11, EF Core and Identity 10.0.13, and SQL Server LocalDB 17.0.1000.7.
 
 | Configuration or asset                   | Development source                     | Production owner or source                        | Required review                                                         |
 | ---------------------------------------- | -------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -84,7 +86,7 @@ Laboratory settings:
 - Fixed window: 1 minute.
 - Queue limit: 0.
 - Automatic replenishment enabled.
-- Partition: normalized request path and remote IP address.
+- Partition: resolved MVC account action and remote IP address.
 - Rejection status: HTTP 429.
 - Retry-After header when supported by the limiter lease.
 
@@ -106,7 +108,7 @@ decision about distributed or upstream enforcement.
 Production request limits, lockout thresholds, MFA, account recovery
 and institutional identity policy require an approved decision.
 
-Application verification: NOT VERIFIED.
+Local verification: Allowed, exhausted and replenished POSTs verified. Route aliases shared a budget. Rejected Register wrote no user row.
 Production policy: BLOCKED—POLICY UNDECIDED.
 
 ## HTTP request logging boundary
@@ -142,7 +144,7 @@ Required verification:
 Production logging destination, authorized readers, retention and
 access controls remain subject to host and operator approval.
 
-Status: NOT VERIFIED.
+Local verification: 200/429/500 metadata and sensitive-value exclusions verified. Host sink and retention pending.
 Production logging policy: BLOCKED—POLICY UNDECIDED.
 
 ## Authentication cookies and Data Protection
@@ -174,6 +176,8 @@ Owner: Application and host security operator.
 
 Status: BLOCKED—HOST NOT SPECIFIED.
 
+Local verification: Identity cookie had Secure, HttpOnly, SameSite=Lax and Path=/ with no Expires or Max-Age. Same-user restart retained the ticket. Production key custody and renewal policy remain pending.
+
 ## Network, TLS and host process boundaries
 
 The application retains its non-Development exception handler,
@@ -195,6 +199,8 @@ approved proxy configuration.
 Owner: Infrastructure operator.
 
 Status: BLOCKED—HOST NOT SPECIFIED.
+
+Local verification: Loopback showed no HSTS, CSP, frame-protection, nosniff or Referrer-Policy headers. Untrusted forwarded addresses did not bypass the account quota.
 
 ## Secret management and credential lifecycle
 
@@ -221,7 +227,7 @@ must be reviewed during verification without publishing secret values.
 
 Owner: Deployment operator and security authority.
 
-Status: NOT VERIFIED.
+Local verification: Development user-secret gating and tracked-input checks reviewed. Production secret handling awaits host approval.
 
 ## Authorization and anti-forgery review
 
@@ -248,9 +254,9 @@ inherited classroom implementation. Independent privilege governance
 requires a separate approved identity authority.
 
 Source inspection is complete for the inherited authorization pattern.
-Lesson 09 authenticated HTTP verification remains pending.
+Lesson 09 authenticated HTTP verification passed locally.
 
-Status: NOT VERIFIED.
+Local verification: Direct role and owner checks and missing-token HTTP 400 passed.
 
 ## Query and data retrieval review
 
@@ -270,9 +276,9 @@ The Event-row transaction remains authoritative for Registration and
 capacity decisions.
 
 SQL command inspection, page-state regression tests, N+1 review and
-performance measurements remain pending.
+approved-environment performance acceptance remains pending.
 
-Status: NOT VERIFIED.
+Local verification: Observed filtered COUNT, deterministic ordering, OFFSET/FETCH and scoped retrieval.
 
 ## Static asset delivery
 
@@ -290,29 +296,15 @@ The production Release verification must inspect:
 
 Optimization benefits must not be claimed without observed evidence.
 
-Status: NOT VERIFIED.
+Local verification: Fingerprinting, compression, conditional 304 and cache-busting verified in a published Release.
 
 ## Evidence context
 
-- Verification date: Pending
-- Environment: Pending
-- Application revision: Pending
-- Verification procedures: Pending
-- Observed results: Not executed
-- Responsible operators: Pending assignment
+December 4, 2026 (UTC−04), local Windows Release, SQL Server LocalDB and synthetic identities. See the [RTM](../RTM.md#lesson-09--hardening-regression-testing-and-release-engineering) and [CI provenance](Project1-Traceability.md#continuous-integration-and-release-evidence). Production operators remain pending assignment.
 
 ## Readiness decision
 
-NOT VERIFIED.
-
-Application source inspection and initial hardening are in progress.
-
-Regression tests, database privilege verification, security-event
-redaction, recovery rehearsal, dependency review and Release evidence
-remain pending.
-
-Production hosting, institutional policy decisions and live deployment
-verification remain pending.
+Lesson 09 local and CI evidence verified. See the promotion decision below.
 
 ## Application-time policy
 
@@ -363,7 +355,7 @@ institutional or production approval.
 
 Owner: Application maintainer and institutional policy authority.
 
-Application verification: NOT VERIFIED.
+Local verification: Provisional UTC−04 rules passed before/at/after-start and invalid-zone startup tests.
 
 Production time-zone and DST policy: BLOCKED—POLICY UNDECIDED.
 
@@ -457,7 +449,7 @@ export and investigation procedures require operator approval.
 
 Owner: Application maintainer and security/operations authority.
 
-Application verification: NOT VERIFIED.
+Local verification: Trusted actor/target, outcome, trace and UTC fields verified. Roster and credential data excluded.
 
 Production logging policy: BLOCKED—POLICY UNDECIDED.
 
@@ -465,10 +457,10 @@ Production logging policy: BLOCKED—POLICY UNDECIDED.
 
 | Control ID      | Owner                                     | Environment and artifact                  | Check / observation                            | Status                   | Decision or next action                       |
 | --------------- | ----------------------------------------- | ----------------------------------------- | ---------------------------------------------- | ------------------------ | --------------------------------------------- |
-| OPS-TIME        | Application maintainer / policy authority | ApplicationTimeProvider and configuration | Explicit provisional UTC-04 clock configured   | NOT VERIFIED             | Execute fixed-clock and configuration tests   |
+| OPS-TIME | Application maintainer / policy authority | ApplicationTimeProvider and configuration | Provisional UTC−04 startup and exact-start tests passed | VERIFIED locally | Approve institutional time policy separately. |
 | OPS-TIME-POLICY | Institutional policy authority            | Production schedule interpretation        | Institutional zone and DST policy not approved | BLOCKED—POLICY UNDECIDED | Obtain approved policy before promotion       |
-| OPS-DATA        | Data/privacy owner                        | Participant and account data inventory    | Purpose and exposure surfaces identified       | BLOCKED—POLICY UNDECIDED | Approve retention and disclosure decisions    |
-| OPS-SEC-EVENT   | Security/operations owner                 | Structured ILogger security events        | Bounded action metadata implemented            | NOT VERIFIED             | Execute negative-disclosure and outcome tests |
+| OPS-DATA | Data/privacy owner | Participant and account data inventory | Roster boundaries and negative-disclosure tests passed | BLOCKED—POLICY UNDECIDED | Approve retention and disclosure decisions. |
+| OPS-SEC-EVENT | Security/operations owner | Structured ILogger security events | Bounded events, trusted attribution and redaction verified | VERIFIED locally | Approve production sink and access. |
 
 ## Security-event verification procedure
 
@@ -497,22 +489,11 @@ Verify:
 The HTTP request logging boundary is verified separately using
 its configured method, path, status and duration allowlist.
 
-Verification results: NOT EXECUTED.
+Verification results: local trusted-attribution, refusal and negative-disclosure checks passed.
 
 ## Operational readiness decision
 
-| Control                              | Responsible owner                         | Evidence/location                                         | Decision or outstanding action                                                     |
-| ------------------------------------ | ----------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| HTTP/account abuse control           | Application maintainer                    | Account HTTP tests and account-post policy                | Laboratory budget implemented; verification and production policy pending          |
-| HTTP request diagnostics             | Application/host operator                 | HTTP logging middleware and restricted log capture        | Metadata allowlist implemented; redaction verification and production sink pending |
-| Application and SQL privileges       | Deployment operator / DBA                 | Configuration inventory and privilege matrix              | Runtime and migration authority separation pending host approval                   |
-| Authentication sessions and key ring | Host security owner                       | Cookie, key-ring and proxy policy                         | Persistent storage, encryption and restart verification pending                    |
-| Application time                     | Application maintainer / policy authority | ApplicationTimeProvider and ApplicationTime configuration | Provisional classroom policy implemented; institutional approval pending           |
-| Participant information              | Data/privacy owner                        | Data exposure inventory and negative-disclosure checks    | Access, retention and redaction verification pending                               |
-| Security-event logging               | Security/operations owner                 | Structured ILogger events                                 | Outcome and sensitive-data exclusion checks pending                                |
-| Database recovery                    | DBA / backup operator                     | Recovery-and-Incident-Response.md                         | Isolated rehearsal and approved RPO/RTO pending                                    |
-| Incident response                    | Security/operations owner                 | Privileged identity and foreign-roster playbook           | Escalation contacts and institutional decisions pending                            |
-| Release provenance                   | Application maintainer / release reviewer | Operations-SOP.md and CI evidence                         | Dependency review, artifact checksum and CI verification pending                   |
+The operational registers and [deployment SOP](Operations-SOP.md) identify the owners and outstanding host controls. The [recovery and incident rehearsal](Recovery-and-Incident-Response.md#5-recovery-rehearsal-record) supports the local recovery and incident checks.
 
 ## Operational procedure references
 
@@ -525,25 +506,11 @@ Verification results: NOT EXECUTED.
 
 | Control ID          | Owner                                     | Environment and artifact                     | Check / observation                    | Status                     | Decision or next action                                          |
 | ------------------- | ----------------------------------------- | -------------------------------------------- | -------------------------------------- | -------------------------- | ---------------------------------------------------------------- |
-| OPS-SESSION         | Host security owner                       | Cookie and Data Protection configuration     | Production persistence not established | BLOCKED—HOST NOT SPECIFIED | Configure protected key storage and verify restart behavior      |
-| OPS-INCIDENT        | Security/operations owner                 | Recovery-and-Incident-Response.md            | Incident procedures documented         | NOT VERIFIED               | Assign authorized operators and escalation contacts              |
+| OPS-SESSION | Host security owner | Cookie and Data Protection configuration | Local cookie and restart checks passed | BLOCKED—HOST NOT SPECIFIED | Verify protected production key storage and renewal policy. |
+| OPS-INCIDENT | Security/operations owner | Recovery-and-Incident-Response.md | Isolated self-grant/stale-ticket rehearsal passed | VERIFIED locally | Assign responders and escalation contacts. |
 | OPS-RECOVERY-POLICY | Data owner / operations owner             | RPO, RTO and retention decisions             | Approved targets not available         | BLOCKED—POLICY UNDECIDED   | Obtain institutional recovery objectives                         |
-| OPS-RELEASE         | Application maintainer / release reviewer | Release archive, dependency inventory and CI | Release verification pending           | NOT VERIFIED               | Execute build, tests, audit, packaging and checksum verification |
+| OPS-RELEASE | Application maintainer / release reviewer | Release archive, dependency inventory and CI | Release TAR, CI ZIP, failure gate and restoration recorded | VERIFIED for Lesson 09 | Complete documentation validation and approved-host handoff. |
 
 ## Current promotion decision
 
-NO-GO FOR PRODUCTION PROMOTION.
-
-The deployment SOP, outage runbook, isolated restore procedure
-and security incident playbook are documented.
-
-Application regression verification, recovery rehearsal,
-dependency assessment, Release packaging and CI evidence
-remain outstanding.
-
-Production hosting, database principals, key custody, institutional
-time policy, privacy decisions and authorized operational ownership
-must be approved before live promotion.
-
-Unresolved operational controls remain pending or blocked.
-They are not represented as verified SRS acceptance.
+**NO-GO FOR PRODUCTION PROMOTION.** Lesson 09 regression, recovery, dependency, Release and CI evidence is complete for this slice. Approved hosting, database principals, key custody, institutional time and privacy policies, recovery objectives, authorized operational owners and live verification remain pending for Lesson 10.

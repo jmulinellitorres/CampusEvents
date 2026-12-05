@@ -249,7 +249,8 @@ Account Login and Register POST requests use the account-post
 rate-limiting policy.
 
 The laboratory configuration allows five requests per minute
-per request-path and remote-IP partition.
+per resolved MVC account action and remote-IP partition.
+Equivalent route variations share the same request budget.
 
 Production request budgets and institutional account policies
 require separate operational approval.
@@ -306,15 +307,9 @@ source-control staging.
 
 ## Continuous Integration
 
-The Lesson 09 CI workflow verifies restore, Release build,
-SQL Server relational tests and Release artifact packaging.
+The [Lesson 09 workflow](.github/workflows/cems-ci.yml) restores, builds, tests with SQL Server and packages a Release ZIP on a Windows runner. CI passed all 115 tests. The intentional failure blocked Release publication, and the restored disposable branch passed all 115 again.
 
-A required test failure must prevent successful Release
-artifact publication.
-
-Actual workflow runs, test results, failure-gate evidence
-and artifact checksums are recorded in the project
-traceability and operations documents.
+See the [RTM verification record](RTM.md#continuous-integration-verification) and [Release evidence](docs/Project1-Traceability.md#continuous-integration-and-release-evidence).
 
 ## Production deployment
 

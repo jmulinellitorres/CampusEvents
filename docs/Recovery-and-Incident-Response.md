@@ -284,23 +284,23 @@ session controls or additional approved monitoring is necessary.
 
 | Item                                    | Recorded result                                |
 | --------------------------------------- | ---------------------------------------------- |
-| Rehearsal type                          | Isolated database backup and restore preferred |
-| Date                                    | Pending                                        |
-| Environment                             | Pending                                        |
-| Authorized operator                     | Pending                                        |
-| Source database                         | Pending                                        |
-| Separate recovery target                | Pending                                        |
-| Backup verification                     | NOT EXECUTED                                   |
-| Restore operation                       | NOT EXECUTED                                   |
-| Events comparison                       | NOT EXECUTED                                   |
-| Registrations comparison                | NOT EXECUTED                                   |
-| Identity and roles comparison           | NOT EXECUTED                                   |
-| Categories and relationships comparison | NOT EXECUTED                                   |
-| Migration history comparison            | NOT EXECUTED                                   |
-| Relational integrity comparison         | NOT EXECUTED                                   |
-| Cleanup verification                    | NOT EXECUTED                                   |
-| Observed discrepancies                  | Pending                                        |
-| Recovery decision                       | Pending                                        |
+| Rehearsal type | Actual isolated SQL Server backup and restore. Source contained 500 Events and 2,000 current Registrations. |
+| Date | December 4, 2026, 23:05:16 UTC−04 (recorded recovery point) |
+| Environment | Windows, SQL Server Express LocalDB 17.0.1000.7, synthetic data |
+| Authorized operator | Institutional production operator pending assignment |
+| Source database | `CemsL09Perf_d1910c0bae8441e9a42dd2c8291dffde` |
+| Separate recovery target | `CemsL09Restore_d1910c0bae8441e9a42dd2c8291dffde` |
+| Backup verification | COPY_ONLY and CHECKSUM backup. RESTORE VERIFYONLY succeeded with CHECKSUM. |
+| Restore operation | Separate target restored using CHECKSUM and file relocation. |
+| Events comparison | Passed. Event fields and ownership matched. |
+| Registrations comparison | Passed. Associations and timestamps matched. |
+| Identity and roles comparison | Passed. Accounts, roles and memberships matched. |
+| Categories and relationships comparison | Passed. Categories and Event references matched. |
+| Migration history comparison | Passed. All four migration records matched. |
+| Relational integrity comparison | Passed. Indexes, restrictive foreign keys and check constraints matched. |
+| Cleanup verification | Both catalogs and backup media removed. Original Development database preserved. |
+| Observed discrepancies | None in the recorded data and constraint comparison. Matching digest `9551DF68356EDC838DCD601DD61B9032567FFEFB5C2B0F9C1596D2DE2B7DB852`. |
+| Recovery decision | Local rehearsal passed. Production restore authority, RPO, RTO and retention await approval. |
 
 If an authorized restore facility is unavailable, record an
 explicit tabletop rehearsal instead of claiming an actual restore.
@@ -309,12 +309,13 @@ A tabletop must identify the simulated symptom, procedure,
 responsible authority, required evidence, expected result
 and outstanding recovery limitations.
 
+The isolated incident rehearsal observed Administrator self-grant of Organizer. The pre-grant ticket stayed denied. A fresh dual-role ticket reached the foreign roster. After Organizer removal, the existing dual-role ticket retained access and a fresh ticket was denied. Structured actor, target, outcome, UTC and trace evidence supported the walkthrough. Immediate revocation of issued tickets remains unverified. Institutional authorization, responders and escalation decisions remain pending.
+
 ## 6. Current readiness
 
 Application outage, recovery and incident-response procedures
 are documented.
 
-Execution evidence, production escalation contacts, recovery
-objectives and institutional privacy decisions remain pending.
+Local outage, restore and incident evidence is recorded above and in the [RTM](../RTM.md#recovery-and-incident-verification). Production escalation contacts, recovery objectives, retention and institutional privacy decisions remain pending.
 
 Production recovery readiness is not yet verified.

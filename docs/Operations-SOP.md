@@ -187,17 +187,17 @@ isolated recovery and security escalation.
 | Item                                       | Recorded value                           |
 | ------------------------------------------ | ---------------------------------------- |
 | Accepted inherited baseline                | acac1c6659912e0eda9f6fcd0419421505591dec |
-| Lesson 09 Release source revision          | Pending                                  |
-| Release build result                       | NOT EXECUTED                             |
-| Automated test result                      | NOT EXECUTED                             |
-| Local Release archive                      | Pending                                  |
-| Local archive SHA-256                      | Pending                                  |
-| CI workflow URL                            | Pending                                  |
-| CI source commit                           | Pending                                  |
-| CI test result                             | NOT EXECUTED                             |
-| CI Release artifact                        | Pending                                  |
-| CI Release ZIP SHA-256                     | Pending                                  |
-| CI failure-gate evidence                   | NOT EXECUTED                             |
+| Lesson 09 Release source revision | Local TAR: accepted Lesson 08 parent plus verified, then-uncommitted Lesson 09 changes. CI provenance is recorded below. |
+| Release build result | Local Release build succeeded with 0 warnings and 0 errors. |
+| Automated test result | Local Release: 115 passed, 0 failed, 0 skipped. |
+| Local Release archive | `CampusEvents-Release.tar` (83,900,928 bytes) |
+| Local archive SHA-256 | `500b4dc946967d627e75f12a6094aa653e05d0fd34b72957ad1c3fe47eb06740` |
+| CI workflow URL | [Initial success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47474540421), [Intentional failure](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47476390411), [Restored success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47477687069) |
+| CI source commit | `d44b4f8df4f1793c4c2741662ecd15ae5efdeb80`; PR #1 synthetic build revision `1945b23392379534bd3ceb746dc62807a9f346cc`. Restored PR #2 source `d490302e38e40dfc05c0f0febc8e90153122bec2`, build `5be091b8ee28a67b974d08cb8ac195b10aa41d3f`. |
+| CI test result | Initial and restored runs each passed 115, with 0 failed and 0 skipped. TRX retained. |
+| CI Release artifact | `cems-release-1945b23392379534bd3ceb746dc62807a9f346cc` and `cems-release-5be091b8ee28a67b974d08cb8ac195b10aa41d3f`; both contain `cems-release.zip`. |
+| CI Release ZIP SHA-256 | Initial `E52D9EA654F53F5DE0C9C74B57CBA1ABEEBF7B2FB0E8944FCCDB077FEF56D3FC` (downloaded ZIP independently matched). Restored `6A62D562FE6814869BDB0976DE53E925925876FD55CDCE8F402DCDF0D14F1A44` (CI log). |
+| CI failure-gate evidence | PR #2 source `77836ec9aaea4f90e9339050106e7cf514d968b7`: 115 passed, 1 intentional failure, exit 1, TRX retained, zero Release artifacts. Restoration passed with zero tracked-file differences from the implementation branch. Keep the disposable commits separate. |
 | Approved hosting environment               | Pending                                  |
 | Production application URL                 | Pending Lesson 10                        |
 | Production database identity               | Pending                                  |
@@ -214,7 +214,7 @@ and require separate SHA-256 digests.
 
 Current decision: NO-GO FOR PRODUCTION PROMOTION.
 
-Lesson 09 verification and Release evidence remain pending.
+Lesson 09 local verification, Release publication and CI failure-gate evidence are complete. See the [RTM run record](../RTM.md#continuous-integration-verification).
 
 Production host configuration, institutional policy approval,
 database authorities and live acceptance remain pending.
