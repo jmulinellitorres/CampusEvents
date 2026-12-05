@@ -41,11 +41,16 @@ public class RegistrationServiceTests
 	}
 
 	[Fact]
-	public async Task DraftEvent_IsUnavailable()
+	public Task DraftEvent_IsUnavailable() => AssertUnavailableAsync(EventStatus.Draft);
+
+	[Fact]
+	public Task CancelledEvent_IsUnavailable() => AssertUnavailableAsync(EventStatus.Cancelled);
+
+	private static async Task AssertUnavailableAsync(EventStatus status)
 	{
 		await using var database = await IsolatedSqlServerDatabase.CreateAsync();
 		var clock = FixedClock();
-		var (eventId, userA, _) = await ScenarioAsync(database, EventStatus.Draft, 2, clock);
+		var (eventId, userA, _) = await ScenarioAsync(database, status, 2, clock);
 		await using var db = database.CreateContext();
 		var result = await new RegistrationService(db, clock).TryRegisterAsync(userA, eventId);
 		Assert.Equal(RegistrationAttemptStatus.Unavailable, result);

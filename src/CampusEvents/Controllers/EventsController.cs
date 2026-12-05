@@ -1,6 +1,7 @@
 using CampusEvents.Data;
 using CampusEvents.Models;
 using CampusEvents.Security;
+using CampusEvents.Services;
 using CampusEvents.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -17,14 +18,15 @@ public class EventsController : Controller
 	private readonly ApplicationDbContext _context;
 	private readonly TimeProvider _timeProvider;
 	private readonly UserManager<ApplicationUser> _userManager;
+
 	private const int DefaultPageSize = 10;
 	private static readonly int[] AllowedPageSizes = { 10, 25, 50 };
 
 	public EventsController(
-					ILogger<EventsController> logger,
-					ApplicationDbContext context,
-					TimeProvider timeProvider,
-					UserManager<ApplicationUser> userManager)
+			ILogger<EventsController> logger,
+			ApplicationDbContext context,
+			TimeProvider timeProvider,
+			UserManager<ApplicationUser> userManager)
 	{
 		_logger = logger;
 		_context = context;
@@ -35,23 +37,26 @@ public class EventsController : Controller
 	private ViewResult EventNotFound()
 	{
 		Response.StatusCode = StatusCodes.Status404NotFound;
+
 		return View("EventNotFound");
 	}
 
 	// The public catalog must remain accessible to anonymous visitors.
 	public async Task<IActionResult> Index(
-					string? search,
-					int? categoryId,
-					int? page,
-					int? pageSize)
+			string? search,
+			int? categoryId,
+			int? page,
+			int? pageSize)
 	{
 		_logger.LogInformation(
-						"Loading Published upcoming CEMS events with public filters and paging.");
+				"Loading Published upcoming CEMS events with public filters and paging.");
 
-		var pageSizeWasSupplied = Request.Query.ContainsKey(nameof(pageSize));
+		var pageSizeWasSupplied =
+				Request.Query.ContainsKey(nameof(pageSize));
 
 		if (pageSizeWasSupplied &&
-						(!pageSize.HasValue || !AllowedPageSizes.Contains(pageSize.Value)))
+				(!pageSize.HasValue ||
+				 !AllowedPageSizes.Contains(pageSize.Value)))
 		{
 			var errorViewModel = new ErrorPageViewModel
 			{
@@ -62,55 +67,64 @@ public class EventsController : Controller
 			};
 
 			Response.StatusCode = StatusCodes.Status400BadRequest;
+
 			return View("BadRequest", errorViewModel);
 		}
 
-		var currentPageSize = pageSize.GetValueOrDefault(DefaultPageSize);
+		var currentPageSize =
+				pageSize.GetValueOrDefault(DefaultPageSize);
+
 		var now = _timeProvider.GetLocalNow().DateTime;
 
 		IQueryable<Event> query = _context.Events
-						.AsNoTracking()
-						.Include(item => item.Category)
-						.Where(item => item.Status == EventStatus.Published &&
-										item.StartDateTime > now);
+				.AsNoTracking()
+				.Include(item => item.Category)
+				.Where(item =>
+						item.Status == EventStatus.Published &&
+						item.StartDateTime > now);
 
 		if (!string.IsNullOrWhiteSpace(search))
 		{
 			var term = search.Trim();
 
 			query = query.Where(item =>
-							item.Title.Contains(term) ||
-							item.Location.Contains(term));
+					item.Title.Contains(term) ||
+					item.Location.Contains(term));
 		}
 
 		if (categoryId.HasValue)
 		{
 			query = query.Where(item =>
-							item.CategoryId == categoryId.Value);
+					item.CategoryId == categoryId.Value);
 		}
 
 		var totalCount = await query.CountAsync();
+
 		var totalPages = (int)Math.Ceiling(
-						totalCount / (double)currentPageSize);
+				totalCount / (double)currentPageSize);
 
 		var currentPage = page.GetValueOrDefault(1);
 
-		if (currentPage < 1) currentPage = 1;
+		if (currentPage < 1)
+			currentPage = 1;
+
 		if (totalPages > 0 && currentPage > totalPages)
 			currentPage = totalPages;
-		if (totalPages == 0) currentPage = 1;
+
+		if (totalPages == 0)
+			currentPage = 1;
 
 		var events = await query
-						.OrderBy(item => item.StartDateTime)
-						.ThenBy(item => item.Id)
-						.Skip((currentPage - 1) * currentPageSize)
-						.Take(currentPageSize)
-						.ToListAsync();
+				.OrderBy(item => item.StartDateTime)
+				.ThenBy(item => item.Id)
+				.Skip((currentPage - 1) * currentPageSize)
+				.Take(currentPageSize)
+				.ToListAsync();
 
 		var categories = await _context.Categories
-						.AsNoTracking()
-						.OrderBy(category => category.Name)
-						.ToListAsync();
+				.AsNoTracking()
+				.OrderBy(category => category.Name)
+				.ToListAsync();
 
 		return View(new EventSearchViewModel
 		{
@@ -133,13 +147,17 @@ public class EventsController : Controller
 				.AsNoTracking()
 				.Include(eventItem => eventItem.Category)
 				.Include(eventItem => eventItem.Organizer)
-				.FirstOrDefaultAsync(eventItem => eventItem.Id == id &&
-						(eventItem.Status == EventStatus.Published || eventItem.Status == EventStatus.Cancelled));
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						(eventItem.Status == EventStatus.Published ||
+						 eventItem.Status == EventStatus.Cancelled));
 
-		if (eventItem is null) return EventNotFound();
+		if (eventItem is null)
+			return EventNotFound();
 
-		var currentRegistrationCount = await _context.Registrations.CountAsync(registration =>
-								registration.EventId == eventItem.Id);
+		var currentRegistrationCount = await _context.Registrations
+				.CountAsync(registration =>
+						registration.EventId == eventItem.Id);
 
 		var isCurrentUserRegistered = false;
 
@@ -149,8 +167,10 @@ public class EventsController : Controller
 
 			if (currentUser is not null)
 			{
-				isCurrentUserRegistered = await _context.Registrations.AnyAsync(registration =>
-										registration.EventId == eventItem.Id && registration.UserId == currentUser.Id);
+				isCurrentUserRegistered =
+						await _context.Registrations.AnyAsync(registration =>
+								registration.EventId == eventItem.Id &&
+								registration.UserId == currentUser.Id);
 			}
 		}
 
@@ -158,7 +178,8 @@ public class EventsController : Controller
 		{
 			EventItem = eventItem,
 			CurrentRegistrationCount = currentRegistrationCount,
-			RemainingCapacity = Math.Max(0, eventItem.Capacity - currentRegistrationCount),
+			RemainingCapacity = Math.Max(
+						0, eventItem.Capacity - currentRegistrationCount),
 			IsCurrentUserRegistered = isCurrentUserRegistered
 		};
 
@@ -171,15 +192,16 @@ public class EventsController : Controller
 	{
 		var organizer = await _userManager.GetUserAsync(User);
 
-		if (organizer is null) return Challenge();
+		if (organizer is null)
+			return Challenge();
 
 		var events = await _context.Events
-						.AsNoTracking()
-						.Include(item => item.Category)
-						.Where(item => item.OrganizerId == organizer.Id)
-						.OrderBy(item => item.StartDateTime)
-						.ThenBy(item => item.Id)
-						.ToListAsync();
+				.AsNoTracking()
+				.Include(item => item.Category)
+				.Where(item => item.OrganizerId == organizer.Id)
+				.OrderBy(item => item.StartDateTime)
+				.ThenBy(item => item.Id)
+				.ToListAsync();
 
 		return View(events);
 	}
@@ -195,32 +217,52 @@ public class EventsController : Controller
 			return Challenge();
 		}
 
-		var hasAdministratorAccess = User.IsInRole(RoleNames.Administrator);
+		var hasAdministratorAccess =
+				User.IsInRole(RoleNames.Administrator);
 
 		var eventInfo = await _context.Events
 				.AsNoTracking()
-				.Where(eventItem => eventItem.Id == id &&
-						(eventItem.OrganizerId == organizer.Id || hasAdministratorAccess))
-				.Select(eventItem => new { eventItem.Id, eventItem.Title, eventItem.Capacity })
+				.Where(eventItem =>
+						eventItem.Id == id &&
+						(eventItem.OrganizerId == organizer.Id ||
+						 hasAdministratorAccess))
+				.Select(eventItem => new
+				{
+					eventItem.Id,
+					eventItem.Title,
+					eventItem.Capacity,
+					eventItem.OrganizerId
+				})
 				.SingleOrDefaultAsync();
 
 		if (eventInfo is null)
 		{
+			LogRegistrationOversight(
+					organizer.Id, id, "Denied");
+
 			return EventNotFound();
 		}
 
 		var participants = await _context.Registrations
 				.AsNoTracking()
-				.Where(registration => registration.EventId == eventInfo.Id)
+				.Where(registration =>
+						registration.EventId == eventInfo.Id)
 				.OrderBy(registration => registration.CreatedAt)
 				.ThenBy(registration => registration.Id)
-				.Select(registration => new OrganizerRegistrationParticipantViewModel
-				{
-					DisplayName = registration.User.DisplayName,
-					Email = registration.User.Email ?? string.Empty,
-					RegisteredAt = registration.CreatedAt
-				})
+				.Select(registration =>
+						new OrganizerRegistrationParticipantViewModel
+						{
+							DisplayName = registration.User.DisplayName,
+							Email = registration.User.Email ?? string.Empty,
+							RegisteredAt = registration.CreatedAt
+						})
 				.ToListAsync();
+
+		if (eventInfo.OrganizerId != organizer.Id)
+		{
+			LogRegistrationOversight(
+					organizer.Id, eventInfo.Id, "Succeeded");
+		}
 
 		var count = participants.Count;
 
@@ -230,39 +272,60 @@ public class EventsController : Controller
 			EventTitle = eventInfo.Title,
 			Capacity = eventInfo.Capacity,
 			CurrentRegistrationCount = count,
-			RemainingCapacity = Math.Max(0, eventInfo.Capacity - count),
+			RemainingCapacity = Math.Max(
+						0, eventInfo.Capacity - count),
 			Participants = participants
 		});
 	}
 
-	private async Task PopulateCategoryOptionsAsync(EventInputModel model)
+	private void LogRegistrationOversight(
+			string actorId,
+			int targetId,
+			string outcome)
+	{
+		_logger.LogInformation(
+				"Security action {Action} by {ActorId} on {TargetType}/{TargetId}: {Outcome}; trace {TraceId}; UTC {OccurredAtUtc}",
+				"RegistrationOversight",
+				actorId,
+				"Event",
+				targetId,
+				outcome,
+				HttpContext.TraceIdentifier,
+				_timeProvider.GetUtcNow());
+	}
+
+	private async Task PopulateCategoryOptionsAsync(
+			EventInputModel model)
 	{
 		var categories = await _context.Categories
-						.AsNoTracking()
-						.OrderBy(category => category.Name)
-						.ToListAsync();
+				.AsNoTracking()
+				.OrderBy(category => category.Name)
+				.ToListAsync();
 
 		model.CategoryOptions = categories
-						.Select(category => new SelectListItem(
-										category.Name,
-										category.Id.ToString()))
-						.ToList();
+				.Select(category => new SelectListItem(
+						category.Name,
+						category.Id.ToString()))
+				.ToList();
 	}
 
 	private async Task ValidateCategoryAsync(EventInputModel model)
 	{
 		if (!model.CategoryId.HasValue ||
-						model.CategoryId.Value <= 0) return;
+				model.CategoryId.Value <= 0)
+		{
+			return;
+		}
 
 		var exists = await _context.Categories
-						.AnyAsync(category =>
-										category.Id == model.CategoryId.Value);
+				.AnyAsync(category =>
+						category.Id == model.CategoryId.Value);
 
 		if (!exists)
 		{
 			ModelState.AddModelError(
-							nameof(model.CategoryId),
-							"Select an existing Category.");
+					nameof(model.CategoryId),
+					"Select an existing Category.");
 		}
 	}
 
@@ -287,12 +350,14 @@ public class EventsController : Controller
 		if (!ModelState.IsValid)
 		{
 			await PopulateCategoryOptionsAsync(model);
+
 			return View(model);
 		}
 
 		var organizer = await _userManager.GetUserAsync(User);
 
-		if (organizer is null) return Challenge();
+		if (organizer is null)
+			return Challenge();
 
 		var now = _timeProvider.GetLocalNow().DateTime;
 
@@ -323,27 +388,31 @@ public class EventsController : Controller
 	{
 		var organizer = await _userManager.GetUserAsync(User);
 
-		if (organizer is null) return Challenge();
+		if (organizer is null)
+			return Challenge();
 
 		var eventItem = await _context.Events
-						.AsNoTracking()
-						.FirstOrDefaultAsync(item =>
-										item.Id == id &&
-										item.OrganizerId == organizer.Id);
+				.AsNoTracking()
+				.FirstOrDefaultAsync(item =>
+						item.Id == id &&
+						item.OrganizerId == organizer.Id);
 
-		if (eventItem is null) return EventNotFound();
+		if (eventItem is null)
+			return EventNotFound();
 
 		if (eventItem.Status == EventStatus.Cancelled)
 		{
 			TempData["ErrorMessage"] =
-							"A Cancelled Event can no longer be edited.";
+					"A Cancelled Event can no longer be edited.";
 
 			return RedirectToAction(nameof(Manage));
 		}
 
 		if (eventItem.Status != EventStatus.Draft &&
-						eventItem.Status != EventStatus.Published)
+				eventItem.Status != EventStatus.Published)
+		{
 			return EventNotFound();
+		}
 
 		var model = new EventInputModel
 		{
@@ -364,7 +433,8 @@ public class EventsController : Controller
 	[HttpPost]
 	[Authorize(Roles = RoleNames.Organizer)]
 	[ValidateAntiForgeryToken]
-	public async Task<IActionResult> Edit(int id, EventInputModel model)
+	public async Task<IActionResult> Edit(
+			int id, EventInputModel model)
 	{
 		var organizer = await _userManager.GetUserAsync(User);
 
@@ -373,13 +443,16 @@ public class EventsController : Controller
 			return Challenge();
 		}
 
-		await using var transaction = await _context.Database.BeginTransactionAsync();
+		await using var transaction =
+				await _context.Database.BeginTransactionAsync();
 
-		var eventItem = await LoadOwnedEventForUpdateAsync(id, organizer.Id);
+		var eventItem = await LoadOwnedEventForUpdateAsync(
+				id, organizer.Id);
 
 		if (eventItem is null)
 		{
 			await transaction.RollbackAsync();
+
 			return EventNotFound();
 		}
 
@@ -387,27 +460,33 @@ public class EventsController : Controller
 		{
 			await transaction.RollbackAsync();
 
-			TempData["ErrorMessage"] = "A Cancelled Event can no longer be edited.";
+			TempData["ErrorMessage"] =
+					"A Cancelled Event can no longer be edited.";
 
 			return RedirectToAction(nameof(Manage));
 		}
 
-		if (eventItem.Status != EventStatus.Draft && eventItem.Status != EventStatus.Published)
+		if (eventItem.Status != EventStatus.Draft &&
+				eventItem.Status != EventStatus.Published)
 		{
 			await transaction.RollbackAsync();
+
 			return EventNotFound();
 		}
 
 		await ValidateCategoryAsync(model);
 
-		if (eventItem.Status == EventStatus.Published && model.Capacity is int proposedCapacity)
+		if (eventItem.Status == EventStatus.Published &&
+				model.Capacity is int proposedCapacity)
 		{
-			var currentRegistrationCount = await _context.Registrations.CountAsync(registration =>
-									registration.EventId == eventItem.Id);
+			var currentRegistrationCount =
+					await _context.Registrations.CountAsync(registration =>
+							registration.EventId == eventItem.Id);
 
 			if (proposedCapacity < currentRegistrationCount)
 			{
-				ModelState.AddModelError(nameof(EventInputModel.Capacity),
+				ModelState.AddModelError(
+						nameof(EventInputModel.Capacity),
 						$"Capacity cannot be lower than the current registration count ({currentRegistrationCount}).");
 			}
 		}
@@ -444,29 +523,39 @@ public class EventsController : Controller
 	{
 		var organizer = await _userManager.GetUserAsync(User);
 
-		if (organizer is null) return Challenge();
+		if (organizer is null)
+			return Challenge();
 
-		var eventItem = await _context.Events
-						.FirstOrDefaultAsync(item =>
-										item.Id == id &&
-										item.OrganizerId == organizer.Id);
+		await using var transaction =
+				await _context.Database.BeginTransactionAsync();
 
-		if (eventItem is null) return EventNotFound();
+		var eventItem = await EventWriteLock.LoadAsync(_context, id);
+
+		if (eventItem is null ||
+				eventItem.OrganizerId != organizer.Id)
+		{
+			await transaction.RollbackAsync();
+
+			return EventNotFound();
+		}
 
 		if (eventItem.Status != EventStatus.Draft)
 		{
+			await transaction.RollbackAsync();
+
 			TempData["ErrorMessage"] =
-							"Only a Draft Event can be published.";
+					"Only a Draft Event can be published.";
 
 			return RedirectToAction(nameof(Manage));
 		}
 
-		var now = _timeProvider.GetLocalNow().DateTime;
-
-		if (eventItem.StartDateTime <= now)
+		if (eventItem.StartDateTime <=
+				_timeProvider.GetLocalNow().DateTime)
 		{
+			await transaction.RollbackAsync();
+
 			TempData["ErrorMessage"] =
-							"A Draft Event can be published only before its start date and time.";
+					"A Draft Event can be published only before its start date and time.";
 
 			return RedirectToAction(nameof(Manage));
 		}
@@ -474,8 +563,10 @@ public class EventsController : Controller
 		eventItem.Status = EventStatus.Published;
 
 		await _context.SaveChangesAsync();
+		await transaction.CommitAsync();
 
-		TempData["StatusMessage"] = $"{eventItem.Title} was published.";
+		TempData["StatusMessage"] =
+				$"{eventItem.Title} was published.";
 
 		return RedirectToAction(nameof(Manage));
 	}
@@ -487,29 +578,39 @@ public class EventsController : Controller
 	{
 		var organizer = await _userManager.GetUserAsync(User);
 
-		if (organizer is null) return Challenge();
+		if (organizer is null)
+			return Challenge();
 
-		var eventItem = await _context.Events
-						.FirstOrDefaultAsync(item =>
-										item.Id == id &&
-										item.OrganizerId == organizer.Id);
+		await using var transaction =
+				await _context.Database.BeginTransactionAsync();
 
-		if (eventItem is null) return EventNotFound();
+		var eventItem = await EventWriteLock.LoadAsync(_context, id);
+
+		if (eventItem is null ||
+				eventItem.OrganizerId != organizer.Id)
+		{
+			await transaction.RollbackAsync();
+
+			return EventNotFound();
+		}
 
 		if (eventItem.Status != EventStatus.Published)
 		{
+			await transaction.RollbackAsync();
+
 			TempData["ErrorMessage"] =
-							"Only a Published Event can be cancelled.";
+					"Only a Published Event can be cancelled.";
 
 			return RedirectToAction(nameof(Manage));
 		}
 
-		var now = _timeProvider.GetLocalNow().DateTime;
-
-		if (eventItem.StartDateTime <= now)
+		if (eventItem.StartDateTime <=
+				_timeProvider.GetLocalNow().DateTime)
 		{
+			await transaction.RollbackAsync();
+
 			TempData["ErrorMessage"] =
-							"A Published Event can be cancelled only before it starts.";
+					"A Published Event can be cancelled only before it starts.";
 
 			return RedirectToAction(nameof(Manage));
 		}
@@ -517,8 +618,10 @@ public class EventsController : Controller
 		eventItem.Status = EventStatus.Cancelled;
 
 		await _context.SaveChangesAsync();
+		await transaction.CommitAsync();
 
-		TempData["StatusMessage"] = $"{eventItem.Title} was cancelled.";
+		TempData["StatusMessage"] =
+				$"{eventItem.Title} was cancelled.";
 
 		return RedirectToAction(nameof(Manage));
 	}
@@ -529,17 +632,19 @@ public class EventsController : Controller
 	{
 		var organizer = await _userManager.GetUserAsync(User);
 
-		if (organizer is null) return Challenge();
+		if (organizer is null)
+			return Challenge();
 
 		var eventItem = await _context.Events
-						.AsNoTracking()
-						.Include(item => item.Category)
-						.FirstOrDefaultAsync(item =>
-										item.Id == id &&
-										item.OrganizerId == organizer.Id &&
-										item.Status == EventStatus.Draft);
+				.AsNoTracking()
+				.Include(item => item.Category)
+				.FirstOrDefaultAsync(item =>
+						item.Id == id &&
+						item.OrganizerId == organizer.Id &&
+						item.Status == EventStatus.Draft);
 
-		if (eventItem is null) return EventNotFound();
+		if (eventItem is null)
+			return EventNotFound();
 
 		return View(eventItem);
 	}
@@ -556,13 +661,16 @@ public class EventsController : Controller
 			return Challenge();
 		}
 
-		await using var transaction = await _context.Database.BeginTransactionAsync();
+		await using var transaction =
+				await _context.Database.BeginTransactionAsync();
 
-		var eventItem = await LoadOwnedEventForUpdateAsync(id, organizer.Id);
+		var eventItem = await LoadOwnedEventForUpdateAsync(
+				id, organizer.Id);
 
 		if (eventItem is null)
 		{
 			await transaction.RollbackAsync();
+
 			return EventNotFound();
 		}
 
@@ -570,19 +678,22 @@ public class EventsController : Controller
 		{
 			await transaction.RollbackAsync();
 
-			TempData["ErrorMessage"] = "Only a Draft Event can be permanently deleted.";
+			TempData["ErrorMessage"] =
+					"Only a Draft Event can be permanently deleted.";
 
 			return RedirectToAction(nameof(Manage));
 		}
 
-		var hasCurrentRegistrations = await _context.Registrations.AnyAsync(registration =>
-								registration.EventId == eventItem.Id);
+		var hasCurrentRegistrations =
+				await _context.Registrations.AnyAsync(registration =>
+						registration.EventId == eventItem.Id);
 
 		if (hasCurrentRegistrations)
 		{
 			await transaction.RollbackAsync();
 
-			TempData["ErrorMessage"] = "This Draft Event cannot be deleted while current Registrations exist.";
+			TempData["ErrorMessage"] =
+					"This Draft Event cannot be deleted while current Registrations exist.";
 
 			return RedirectToAction(nameof(Manage));
 		}
@@ -592,17 +703,19 @@ public class EventsController : Controller
 		await _context.SaveChangesAsync();
 		await transaction.CommitAsync();
 
-		TempData["StatusMessage"] = $"{eventItem.Title} was permanently deleted.";
+		TempData["StatusMessage"] =
+				$"{eventItem.Title} was permanently deleted.";
 
 		return RedirectToAction(nameof(Manage));
 	}
 
-	private Task<Event?> LoadOwnedEventForUpdateAsync(int id, string organizerId)
+	private async Task<Event?> LoadOwnedEventForUpdateAsync(
+			int id, string organizerId)
 	{
-		return _context.Events.FromSqlInterpolated($@"
-                SELECT *
-                FROM [Events] WITH (UPDLOCK, HOLDLOCK)
-                WHERE [Id] = {id}
-                  AND [OrganizerId] = {organizerId}").SingleOrDefaultAsync();
+		var eventItem = await EventWriteLock.LoadAsync(_context, id);
+
+		return eventItem?.OrganizerId == organizerId
+				? eventItem
+				: null;
 	}
 }
