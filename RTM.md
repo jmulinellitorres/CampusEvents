@@ -553,6 +553,27 @@ In the disposable Development database, future Published Event 16 had Capacity 2
 
 All 17 manual scenarios passed. Earlier Edge harness timing/activation attempts were superseded by a successful keyboard run. The professor’s model filename is `Event.cs`; the inherited Event type resides in `Models/Events.cs`. The Lesson 06 unknown-status Edit guard was preserved with rollback. The automated examples were added to the existing suite, and the exact-start host was disposable verification code.
 
+The concurrent Registration cancellation versus Organizer Edit of the Event start time is not yet proven safe. Lesson 07 does not coordinate the cancellation decision with the Event-row locking protocol used by Edit. This remaining concurrency scenario is explicitly deferred to Lesson 09. Successful final-seat and Register-versus-Capacity-Edit verification does not establish safety for this separate scenario.
+
 ### Database Verification and Cleanup
 
 The final original snapshot matched the pre-upgrade records, with seven inherited Events, zero verification Events and zero Registrations. The rehearsal/verification database, the separate Organizer follow-up catalog, and their temporary harnesses and Edge profiles were removed after verification. SQL reported zero open verification write transactions, zero Lesson 07 databases and zero fixture-owned test databases. Lesson 08, staging, commit and push remain outside this checkpoint.
+
+### Supplemental Verification — Participant Area Correction
+
+**Date and time:** 2026-12-04 20:57:22 UTC−04 (browser verification). Branch `lesson-07`; baseline `5123303`.
+
+**Correction:** The independent GitHub audit identified the missing Lesson 07 update to `src/CampusEvents/Views/Participant/Index.cshtml`. The professor's supplied view was restored and verified. The Lesson 09 cancellation-versus-start-time Edit limitation is documented in Verification Notes. Its implementation remains unchanged.
+
+**Environment:** Windows Release, SQL Server LocalDB, and Edge 158.0.4370.45. The existing HTTPS launch profile ran with a process-local port override to 7288 because a default port was occupied. Browser mutations used a disposable Development database.
+
+| Check | Observed result | Status |
+| --- | --- | --- |
+| 1. Release build | `dotnet build .\CampusEvents.slnx --no-restore -c Release` succeeded in 8.73 seconds with 0 warnings and 0 errors. | PASS |
+| 2. Cumulative tests | Release `dotnet test` with `--no-build --no-restore --logger "console;verbosity=normal"` passed all 69 cases, with 0 failed and 0 skipped. Runner duration was 4.7264 minutes. | PASS |
+| 3. Authenticated Participant Area | `GET /Participant` returned 200. The page displayed “You are authenticated and can use Participant registration features.” Browse Events and My Registrations were visible. | PASS |
+| 4. Browse Events link | Clicking Browse Events in Edge sent `GET /Events`, returned 200, and displayed Upcoming Campus Events with Event cards. | PASS |
+| 5. My Registrations link | Clicking My Registrations in Edge sent `GET /Registrations/Mine`, returned 200, and showed the synthetic Participant's Library Research Night Registration. SQL confirmed one owned Registration for Event 1. | PASS |
+| 6. Anonymous protection | Anonymous `GET /Participant` returned 302 to `/Account/Login?ReturnUrl=%2FParticipant`. The Login page returned 200 and displayed the sign-in form. | PASS |
+
+**Cleanup:** Stopped the supplemental HTTPS host and removed the disposable databases, synthetic data, Edge profiles, logs and temporary script. LocalDB reported zero supplemental and zero fixture-owned databases. The original `CampusEventsDb` snapshot matched before and after, including seven inherited Events and zero Registrations.
