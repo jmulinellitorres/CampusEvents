@@ -1,9 +1,11 @@
 using CampusEvents.Data;
 using CampusEvents.Models;
 using CampusEvents.Security;
+using CampusEvents.Services;
 using CampusEvents.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,13 +16,22 @@ public class AdminController : Controller
 {
 	private const int DefaultPageSize = 10;
 	private static readonly int[] AllowedPageSizes = { 10, 25, 50 };
+
 	private readonly ApplicationDbContext _context;
 	private readonly TimeProvider _timeProvider;
+	private readonly UserManager<ApplicationUser> _userManager;
+	private readonly ILogger<AdminController> _logger;
 
-	public AdminController(ApplicationDbContext context, TimeProvider timeProvider)
+	public AdminController(
+			ApplicationDbContext context,
+			TimeProvider timeProvider,
+			UserManager<ApplicationUser> userManager,
+			ILogger<AdminController> logger)
 	{
 		_context = context;
 		_timeProvider = timeProvider;
+		_userManager = userManager;
+		_logger = logger;
 	}
 
 	[HttpGet]
@@ -29,11 +40,15 @@ public class AdminController : Controller
 	[HttpGet]
 	public async Task<IActionResult> Events(int? page, int? pageSize)
 	{
-		// Match the public catalog's input contract, but do NOT apply its public eligibility predicate.
+		// Match the public catalog's input contract,
+		// but do NOT apply its public eligibility predicate.
+
 		if (Request.Query.ContainsKey(nameof(pageSize)) &&
-				(!pageSize.HasValue || !AllowedPageSizes.Contains(pageSize.Value)))
+				(!pageSize.HasValue ||
+				 !AllowedPageSizes.Contains(pageSize.Value)))
 		{
 			Response.StatusCode = StatusCodes.Status400BadRequest;
+
 			return View("BadRequest", new ErrorPageViewModel
 			{
 				Title = "Invalid Page Size",
@@ -43,20 +58,32 @@ public class AdminController : Controller
 			});
 		}
 
-		var selectedPageSize = pageSize.GetValueOrDefault(DefaultPageSize);
-		var query = _context.Events.AsNoTracking(); // All owners, all statuses.
+		var selectedPageSize =
+				pageSize.GetValueOrDefault(DefaultPageSize);
+
+		var query = _context.Events.AsNoTracking();
+
+		// All owners, all statuses.
 		var totalCount = await query.CountAsync();
-		var totalPages = (int)Math.Ceiling(totalCount / (double)selectedPageSize);
-		var currentPage = Math.Max(1, page.GetValueOrDefault(1));
 
-		if (totalPages == 0) currentPage = 1;
-		else if (currentPage > totalPages) currentPage = totalPages;
+		var totalPages = (int)Math.Ceiling(
+				totalCount / (double)selectedPageSize);
 
-		var offset = ((long)currentPage - 1) * selectedPageSize;
+		var currentPage = Math.Max(
+				1, page.GetValueOrDefault(1));
+
+		if (totalPages == 0)
+			currentPage = 1;
+		else if (currentPage > totalPages)
+			currentPage = totalPages;
+
+		var offset =
+				((long)currentPage - 1) * selectedPageSize;
 
 		if (offset > int.MaxValue)
 		{
 			Response.StatusCode = StatusCodes.Status400BadRequest;
+
 			return View("BadRequest", new ErrorPageViewModel
 			{
 				Title = "Page Range Unavailable",
@@ -88,36 +115,89 @@ public class AdminController : Controller
 
 	[HttpPost]
 	[ValidateAntiForgeryToken]
-	public async Task<IActionResult> CancelEvent(int id, int? page, int? pageSize)
+	public async Task<IActionResult> CancelEvent(
+			int id, int? page, int? pageSize)
 	{
-		// Navigation state is untrusted and never influences cancellation authorization.
-		var returnPage = Math.Max(1, page.GetValueOrDefault(1));
-		var returnPageSize = pageSize.HasValue && AllowedPageSizes.Contains(pageSize.Value)
-				? pageSize.Value : DefaultPageSize;
+		// Navigation state is untrusted and never influences
+		// cancellation authorization.
 
-		var returnRoute = new { page = returnPage, pageSize = returnPageSize };
+		var returnPage = Math.Max(
+				1, page.GetValueOrDefault(1));
 
-		var eventItem = await _context.Events.FirstOrDefaultAsync(item => item.Id == id);
+		var returnPageSize =
+				pageSize.HasValue &&
+				AllowedPageSizes.Contains(pageSize.Value)
+						? pageSize.Value
+						: DefaultPageSize;
 
-		if (eventItem is null) return NotFound();
+		var returnRoute = new
+		{
+			page = returnPage,
+			pageSize = returnPageSize
+		};
+
+		await using var transaction =
+				await _context.Database.BeginTransactionAsync();
+
+		var eventItem = await EventWriteLock.LoadAsync(_context, id);
+
+		if (eventItem is null)
+		{
+			await transaction.RollbackAsync();
+
+			LogSecurityEvent(id, "Denied");
+
+			return NotFound();
+		}
 
 		if (eventItem.Status != EventStatus.Published)
 		{
-			TempData["ErrorMessage"] = "Only a Published Event can be cancelled.";
+			await transaction.RollbackAsync();
+
+			LogSecurityEvent(eventItem.Id, "Denied");
+
+			TempData["ErrorMessage"] =
+					"Only a Published Event can be cancelled.";
+
 			return RedirectToAction(nameof(Events), returnRoute);
 		}
 
-		if (eventItem.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
+		if (eventItem.StartDateTime <=
+				_timeProvider.GetLocalNow().DateTime)
 		{
-			TempData["ErrorMessage"] = "A Published Event can be cancelled only before it starts.";
+			await transaction.RollbackAsync();
+
+			LogSecurityEvent(eventItem.Id, "Denied");
+
+			TempData["ErrorMessage"] =
+					"A Published Event can be cancelled only before it starts.";
+
 			return RedirectToAction(nameof(Events), returnRoute);
 		}
 
 		eventItem.Status = EventStatus.Cancelled;
-		await _context.SaveChangesAsync();
 
-		TempData["StatusMessage"] = $"{eventItem.Title} was cancelled by an Administrator.";
+		await _context.SaveChangesAsync();
+		await transaction.CommitAsync();
+
+		LogSecurityEvent(eventItem.Id, "Succeeded");
+
+		TempData["StatusMessage"] =
+				$"{eventItem.Title} was cancelled by an Administrator.";
 
 		return RedirectToAction(nameof(Events), returnRoute);
+	}
+
+	private void LogSecurityEvent(int targetId, string outcome)
+	{
+		_logger.LogInformation(
+				"Security action {Action} by {ActorId} on {TargetType}/{TargetId}: {Outcome}; trace {TraceId}; UTC {OccurredAtUtc}",
+				"AdministratorCancelEvent",
+				_userManager.GetUserId(User),
+				"Event",
+				targetId,
+				outcome,
+				HttpContext.TraceIdentifier,
+				_timeProvider.GetUtcNow());
 	}
 }

@@ -1,0 +1,99 @@
+# Project 1 — CEMS traceability and acceptance evidence
+
+## Requirement status legend
+
+- PLANNED: requirement-related implementation is scheduled.
+- DEFERRED: requirement-related work has an explicit approved deferral.
+- PARTIAL: only part of the required scope is complete or supported by observed results.
+- IMPLEMENTED—UNVERIFIED: implementation exists; the relevant observed check is outstanding.
+- VERIFIED FOR LESSON SLICE: a bounded behavior has been observed successfully.
+- FAILED: an executed check did not meet its expected result.
+
+Place pending procedures in the verification/evidence field and enter their observed results after execution.
+
+## Inherited verification evidence
+
+The root [RTM.md](../RTM.md) contains the cumulative requirements traceability and dated verification records for Lessons 01–08.
+
+These records retain their original execution dates, environments, procedures, observed outcomes and requirement statuses.
+
+Accepted Lesson 08 baseline:
+
+- Branch: `lesson-08`
+- Commit: `acac1c6659912e0eda9f6fcd0419421505591dec`
+- Commit message: Lesson 08: Implemented and Verified
+- Verification date: December 4, 2026
+- Environment: Windows, .NET SDK 10.0.400, EF Core 10.0.13, SQL Server LocalDB and Microsoft Edge 158.0.4370.45
+- Build: Release, 0 warnings and 0 errors
+- Automated verification: 90 passed, 0 failed, 0 skipped
+- Manual verification: 12/12 prescribed scenarios passed
+- Implementation checkpoints: 20/20 passed
+- Category migration: `20261205014300_EnforceCategoryNameUniqueness`
+
+The inherited results establish the accepted Lesson 08 baseline. They are not represented as newly executed Lesson 09 evidence.
+
+## Requirement and acceptance records
+
+SRS v1.3.3 is the approved baseline. The supplied SRS lists v1.4.0 / CR-005 as proposed. Statuses cover the observed Lesson 09 slice.
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| UC-001, FR-SRH-001–FR-SRH-009, AC-001 | Public EventsController, EventSearchViewModel, Index and Details Razor views, SQL query | Cumulative regression tests and local public catalog checks passed. Eligibility, title/location search, Category filtering, 10/25/50 page sizes and pagination boundaries verified. | VERIFIED FOR LESSON SLICE | Deployed browse and Details verification remains pending. |
+| UC-002, FR-ACC-001–FR-ACC-007, AC-002 | Identity controllers, registration, login, Logout and cookie configuration | Authentication HTTP tests passed. Local account workflows, protected routes, local return destinations and generic refusal behavior verified. | VERIFIED FOR LESSON SLICE | Production authentication and session controls require host verification. |
+| UC-005, FR-EVT-001–FR-EVT-011, BR-EVT-001–BR-EVT-010, AC-003 | Event forms, owner-scoped actions and lifecycle transitions | Organizer Create, Edit, Publish, Cancel and eligible Draft Delete verified. Foreign-owner mutations refused. Ordered concurrent lifecycle cases passed. | VERIFIED FOR LESSON SLICE | Ownership and lifecycle rules preserved. Live verification pending. |
+| UC-003, UC-004, FR-REG-001–FR-REG-008, AC-004 | Registration service/controller and My Registrations | First Registration, duplicate refusal, owned cancellation, exact-start eligibility and capacity-sensitive behavior verified through SQL Server and authenticated HTTP evidence. | VERIFIED FOR LESSON SLICE | Live registration and persistence checks pending. |
+| BR-REG-002–BR-REG-004, BR-EVT-009, BR-CAT-001–BR-CAT-002, AC-005 | SQL Server constraints, Registration transaction, shared EventWriteLock protocol and Category guards | Relational integrity checks, final-seat tests, ten forced lock-order cases, Category uniqueness and restrictive relationship checks passed. | VERIFIED FOR LESSON SLICE | SQL contention was observed directly; persisted invariants were inspected using fresh contexts. |
+| UC-006, FR-REG-009, FR-REG-010, AC-006 | Organizer Registration view and authorized Event-first query | Owned Registration oversight and explicit Organizer+Administrator foreign-owner read exception verified. Ordinary foreign-owner access refused. | VERIFIED FOR LESSON SLICE | Administrator-only accounts remain excluded from this Organizer endpoint. Foreign-owner mutations remain prohibited. |
+| UC-007, UC-008, FR-ADM-001–FR-ADM-007, AC-007 | Administrator Events, Organizer membership and Category management | Administrator authorization, cross-owner cancellation, owner retention, role grant/removal and Category integrity verified. | VERIFIED FOR LESSON SLICE | Fresh authentication required to establish updated role claims. Production smoke verification pending. |
+| NFR-REL-001, AC-008 | EF Core persisted state and migration history | Persisted Event and Registration state inspected using fresh contexts. Local restart and isolated backup restoration evidence established. | VERIFIED FOR LESSON SLICE | Production restart and redeployment persistence remain pending. |
+| SRS §11, NFR-SEC-005, AC-009 | Controlled validation, authorization and business-rule responses; shared Error handler and view | Negative HTTP tests and controlled unexpected-error/SQL-outage checks passed. Neutral HTTP 500 response and correlation reference observed. | VERIFIED FOR LESSON SLICE | Expected refusals remain distinct from unexpected exceptions. |
+| AC-010 | `tests/CampusEvents.Tests/` | Local and remote execution: 115 passed, 0 failed, 0 skipped. Capacity-sensitive and authorization-sensitive regression coverage retained. | VERIFIED FOR LESSON SLICE | CI failure-gate and restored execution also verified. |
+| NFR-SEC-001 | Server-side role and ownership guards | Protected endpoint tests, direct unauthorized requests and persisted-state checks passed. | VERIFIED FOR LESSON SLICE | Navigation visibility does not replace server-side authorization. |
+| NFR-SEC-002 | ASP.NET Core Identity password handling | Identity authentication regression tests and framework/configuration review completed. | VERIFIED FOR LESSON SLICE | Identity password handling retained; no plaintext password storage introduced. |
+| NFR-SEC-003 | Antiforgery form and endpoint validation | Missing-token mutation requests and applicable authenticated HTTP regression tests passed. | VERIFIED FOR LESSON SLICE | Preserve antiforgery enforcement for state-changing forms. |
+| NFR-SEC-004 | Development user secrets, ignored configuration and protected production settings | Local repository and configuration review identified no tracked sensitive credential values. | PARTIAL | Production secret storage, key custody and access controls require host verification. |
+| NFR-PER-001 | Public browse and Details routes | Published local Release measured with 500 Events and 2,000 Registrations. See the [RTM timings](../RTM.md#performance-verification). | PARTIAL | Initial browse exceeded approximately two seconds. Approved production workload and environment verification remain pending. |
+| NFR-PER-002 | Database-composed filtered and paginated public query | SQL and HTTP evidence established filtering before materialization, deterministic ordering and bounded pagination with 10/25/50 page sizes. | VERIFIED FOR LESSON SLICE | Public eligibility, title/location and Category filtering retained. |
+| NFR-USA-001–NFR-USA-004 | Role navigation, validation feedback, operation feedback and confirmation forms | Local actor workflows and browser spot checks established usable navigation, controlled feedback and applicable confirmation actions. | VERIFIED FOR LESSON SLICE | Repeat applicable checks on the approved deployment. |
+| NFR-ACC-001–NFR-ACC-003 | Semantic Razor labels, headings, focus styling and pagination controls | Keyboard navigation, visible focus, labeled controls, validation feedback and responsive layouts inspected. | VERIFIED FOR LESSON SLICE | Local spot-check evidence does not constitute formal accessibility certification. |
+| NFR-REL-002, NFR-REL-003 | Validation and authorization guards, transactions and capacity constraints | Rejected changes preserved persisted state. Final-seat and forced-contention regression cases passed. | VERIFIED FOR LESSON SLICE | Capacity and lifecycle invariants preserved for tested interleavings. |
+| NFR-COM-001, NFR-COM-002 | Responsive Razor pages and project-owned CSS | Edge and Brave tested at 375 and 1280 px across the recorded actor workflows. No browser console errors observed. | VERIFIED FOR LESSON SLICE | Both tested browsers use Chromium. Wider compatibility and deployed verification remain pending. |
+| AC-011 | Combined security, usability, accessibility, reliability, compatibility and performance evidence | Local quality checks completed with the recorded outcomes. Performance and host-dependent security acceptance remain open. | PARTIAL | Do not represent local spot checks as complete production quality acceptance. |
+| AC-012 | Release artifact, CI workflow and approved deployment | Local Release publication, successful CI packaging, downloaded ZIP integrity and failure-gate verification completed. | PARTIAL | Approved host, live URL, production migrations, CD and smoke verification remain pending for Lesson 10. |
+| AC-013 | Root README.md, repository layout and setup instructions | Local prerequisites, build, testing and database setup paths documented and used during verification. | VERIFIED FOR LESSON SLICE | Local setup and test documentation. Live URL and deployment are tracked under AC-012. |
+
+## Evidence context
+
+December 4, 2026 (UTC−04), local Windows Release, isolated SQL Server LocalDB, Edge and Brave. See the [cumulative RTM](../RTM.md#lesson-09--hardening-regression-testing-and-release-engineering) for procedures, timings, test inventory and manual observations.
+
+## Continuous Integration and Release evidence
+
+GitHub Actions used `.github/workflows/cems-ci.yml` on Windows. The [RTM run record](../RTM.md#continuous-integration-verification) includes durations, the failure exit and gating behavior, and restoration provenance.
+
+| Workflow run | Source revision / synthetic build revision | Tests passed / failed / skipped | Artifacts |
+| --- | --- | --- | --- |
+| [Initial success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47474540421), PR #1 | `d44b4f8df4f1793c4c2741662ecd15ae5efdeb80` / `1945b23392379534bd3ceb746dc62807a9f346cc` | 115 / 0 / 0 | `cems-test-results-47474540421`, `cems-release-1945b23392379534bd3ceb746dc62807a9f346cc`. Inner `cems-release.zip` SHA-256 `E52D9EA654F53F5DE0C9C74B57CBA1ABEEBF7B2FB0E8944FCCDB077FEF56D3FC`, matched by independent download and hashing with `certutil`. |
+| [Intentional failure](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47476390411), PR #2 | `77836ec9aaea4f90e9339050106e7cf514d968b7` / — | 115 / 1 intentional / 0 | `cems-test-results-47476390411`. Release publication, packaging and upload skipped. Zero Release artifacts. |
+| [Restored success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47477687069), PR #2 | `d490302e38e40dfc05c0f0febc8e90153122bec2` / `5be091b8ee28a67b974d08cb8ac195b10aa41d3f` | 115 / 0 / 0 | `cems-test-results-47477687069`, `cems-release-5be091b8ee28a67b974d08cb8ac195b10aa41d3f`. Inner ZIP SHA-256 `6A62D562FE6814869BDB0976DE53E925925876FD55CDCE8F402DCDF0D14F1A44`, from the CI log. |
+
+[Preliminary success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47476200873) preceded the intentional failure commit on the disposable branch.
+
+Local publication produced `CampusEvents-Release.tar`, SHA-256 `500b4dc946967d627e75f12a6094aa653e05d0fd34b72957ad1c3fe47eb06740`, from the accepted Lesson 08 parent with the verified, then-uncommitted Lesson 09 working tree. See the [handoff record](Operations-SOP.md#7-release-handoff-record).
+
+## Operational control records
+
+| Control | Owner | Artifact or host evidence | Status | Next action |
+| --- | --- | --- | --- | --- |
+| OPS-ACCOUNT — abuse prevention and Identity policy | Application maintainer | HTTP 429, Retry-After, action/address separation, replenishment and preserved lockout settings | VERIFIED locally | Approve production request budgets and account policy. |
+| OPS-HTTP-LOG — metadata-only request diagnostics | Application/host operator | GET, POST, 429 and 500 diagnostic evidence; sensitive request values excluded | VERIFIED locally | Approve host log sink, access and retention. |
+| OPS-PRIV — SQL and privileged identity separation | Deployment/DB/security owner | Restricted database runtime probe allowed authorized read/update and refused CREATE TABLE | BLOCKED — HOST NOT SPECIFIED | Establish and verify separate production runtime and migration authorities. |
+| OPS-SECRETS — secret, session and proxy protection | Host operator | Local cookie attributes, restart persistence and repository secret review | BLOCKED — HOST NOT SPECIFIED | Verify production TLS, protected settings, proxy trust and key custody. |
+| OPS-DATA — data inventory and security events | Data/privacy owner | Roster access boundaries, trusted actor attribution and negative disclosure checks | BLOCKED — POLICY UNDECIDED | Approve production data retention and access policies. |
+| OPS-SUPPLY — advisory and artifact audit | Release maintainer | NuGet direct/transitive advisory review, tested revisions and SHA-256 artifact evidence | VERIFIED locally | Repeat the applicable checks for deployment handoff. |
+| OPS-RECOVERY — backup, SOP, runbook and playbook | DBA/operations/security owner | COPY_ONLY/CHECKSUM backup, RESTORE VERIFYONLY, isolated restore and incident rehearsal | VERIFIED locally; institutional policy pending | Approve recovery objectives, retention and response responsibilities. |
+
+See [Production Readiness](Production-Readiness.md) for procedures, configuration, privilege and exposure boundaries.
+
+## Release decision
+
+Lesson 09 local and CI verification passed. Documentation-revision validation and PR #1 integration remain pending. Production promotion is no-go pending the approved host, policy, authorities, live URL, migration, and smoke evidence in Lesson 10.

@@ -860,3 +860,158 @@ Verification application processes, disposable databases, temporary browser prof
 | Open verification write transactions     | 0               |
 | Original Development records preserved   | PASS            |
 | Git whitespace check                     | PASS            |
+
+---
+
+## Lesson 09 — Hardening, Regression Testing, and Release Engineering
+
+### Verification Context and Implementation Scope
+
+Local verification ran December 4, 2026 (UTC−04) against the accepted Lesson 08 parent `acac1c6659912e0eda9f6fcd0419421505591dec` plus the verified Lesson 09 working tree. Windows 10.0.26300, .NET SDK 10.0.400, runtime 10.0.11, `net10.0`, EF Core and Identity 10.0.13, SQL Server LocalDB 17.0.1000.7.
+
+The slice adds generic non-Development errors, an account POST limiter, metadata-only HTTP logging, bounded security events, explicit application time, and shared Event-row locking for seven writers. Existing SQL Server, Identity, ownership and pagination contracts were preserved. No new schema migration. See the [SRS and operational control records](docs/Project1-Traceability.md). SRS v1.3.3 remains the approved baseline and v1.4.0 / CR-005 remains proposed, despite the Lesson 09 wording.
+
+### Automated Verification
+
+| Verification                  | Observed result |
+| ----------------------------- | --------------: |
+| Release build errors          |               0 |
+| Release build warnings        |               0 |
+| Inherited automated cases     |              90 |
+| Additional automated cases    |              25 |
+| Total discovered cases        |             115 |
+| Total executed cases          |             115 |
+| Passed                        |             115 |
+| Failed                        |               0 |
+| Skipped                       |               0 |
+| Authored test methods         |              63 |
+| Local test execution duration |  9.7989 minutes |
+
+#### Automated Test Inventory
+
+| Test class               | Executed cases |  Passed |
+| ------------------------ | -------------: | ------: |
+| AuthenticationHttpTests  |              8 |       8 |
+| EventsControllerTests    |             15 |      15 |
+| EventsHttpTests          |              3 |       3 |
+| OrganizerEventHttpTests  |             85 |      85 |
+| RegistrationServiceTests |              4 |       4 |
+| **Total**                |        **115** | **115** |
+
+#### Additional Regression Coverage
+
+| Test method                                                         |  Cases | Result   |
+| ------------------------------------------------------------------- | -----: | -------- |
+| EventWriters_ForcedSqlLockOrder_PreservesInvariants                 |     10 | PASS     |
+| AccountLimiter_SeparatesActionsAndAddresses_AndReplenishes          |      1 | PASS     |
+| UnexpectedFault_UsesNeutralUncachedErrorAndMetadata                 |      2 | PASS     |
+| PrivilegedActions_LogTrustedActorAndOutcomesWithoutRosterDisclosure |      1 | PASS     |
+| ApplicationClock_ConvertsUtcUsingConfiguredZone_AndRejectsDst       |      1 | PASS     |
+| ApplicationStartup_RejectsUnavailableOrDstTimeZone                  |      3 | PASS     |
+| ConfiguredApplicationClock_AgreesWithRegistrationControlsAtStart    |      3 | PASS     |
+| SeedAsync_IsIdempotentWithEmptyAndPartialDevelopmentData            |      3 | PASS     |
+| CancelledEvent_IsUnavailable                                        |      1 | PASS     |
+| **Total**                                                           | **25** | **PASS** |
+
+The Release build took 3.30 seconds. The three seed cases and Cancelled Event refusal are new Lesson 09 evidence. The Lesson 02 manual seed evidence keeps its original provenance.
+
+### Manual Verification
+
+All 21 prescribed scenarios passed using isolated synthetic data. The browser spot checks are recorded separately.
+
+| # | Scenario | Observed result | Status |
+| ---: | --- | --- | --- |
+| 1 | Unexpected error | Temporary Index fault and direct `/Home/Error` returned 500 with neutral text and recovery link. Clean Release showed a correlation reference. Temporary code removed. | PASS |
+| 2 | Public catalog eligibility | Future Published Events appeared. Draft, Cancelled and past Events were excluded. | PASS |
+| 3 | Search, filter and bounded pagination | Title/location and Category filters matched. Sizes 10/25/50, navigation and retained criteria checked with 57 matching Events. | PASS |
+| 4 | Invalid/out-of-range page and no-results | Malformed, zero and negative pages normalized. Above-range page clamped. Empty results suppressed Next. Invalid size returned 400. | PASS |
+| 5 | Published and Cancelled Details | Both returned 200. Cancelled Details showed Registration unavailability. Draft returned 404. | PASS |
+| 6 | Visitor authentication transition | Participant route redirected to Login with local return. Login opened it and antiforgery Logout restored the challenge. | PASS |
+| 7 | Participant Registration and duplicate | First POST confirmed and persisted. Duplicate was refused and SQL retained one row. | PASS |
+| 8 | Participant cancellation and persistence | Owned row disappeared from the refreshed list and SQL. Another participant’s row remained. | PASS |
+| 9 | Last-seat and capacity guard | Full Event refused the second request and kept one row. Final-seat and below-count regressions passed. | PASS |
+| 10 | Organizer ownership and lifecycle | Create, Edit, Publish, Cancel and Draft Delete persisted as expected. Foreign Organizer mutations returned 404 and left rows unchanged, including with dual roles. | PASS |
+| 11 | Organizer Registration oversight | Owner and eligible dual-role reads returned 200. Ordinary foreign read returned 404. SQL matched 4 capacity, 2 registered and 2 remaining. | PASS |
+| 12 | Administrator access, authority and Event cancellation | Anonymous and non-admin requests redirected to Login and Access Denied respectively. Administrator requests returned 200. Cross-owner cancellation changed status only. | PASS |
+| 13 | Organizer role grant/removal | Fresh sign-ins reflected membership changes. Duplicate commands gave feedback, missing IDs returned 404, and ownership persisted. | PASS |
+| 14 | Category uniqueness and deletion | Case variants were refused, unchanged-name Edit passed, referenced deletion was refused and unused deletion succeeded. Direct SQL returned 2601 and 547. | PASS |
+| 15 | Form feedback and protected POSTs | Invalid Create/Edit retained input with 200 and no writes. Missing antiforgery returned 400. | PASS |
+| 16 | Account POST request budget | Live 429 advertised a 60-second retry and the next eligible attempt succeeded. Isolated HTTP test confirmed no account row on rejected Register. | PASS |
+| 17 | HTTP metadata logging and redaction | Restricted capture showed GET 200, account POST 429 and handled fault 500 with the required fields and sensitive-value exclusions. | PASS |
+| 18 | Identity lockout and account-policy review | Generic invalid Login feedback. Access failure count and lockout timestamp unchanged. | PASS |
+| 19 | Dependency and tracked-input review | NuGet.org audit reported no direct/transitive advisories. Tracked-input inspection found no database, backup, cookie or roster exports. | PASS |
+| 20 | Restricted log and data review | Fictional roster denial, role changes and error handling yielded bounded correlated metadata with no protected browser or captured-log disclosure. | PASS |
+| 21 | Isolated database-outage handling | Disposable database offline produced generic 500 and restricted diagnostics. Brought it online for cleanup and removed it. | PASS |
+
+### Coordinated Event Mutation Verification
+
+All ten schedules passed. Each opposing SQL session waited on the observed Event lock holder, the gate released in `finally`, and each POST returned 302. A fresh SQL context verified committed state. The fixed clock was April 15, 2026, 12:00 UTC−04. Ownership persisted and no capacity or duplication invariant was violated in these schedules. Administrator cancellation preserved `page=2&pageSize=25`. The separate Lesson 07 lock-gate record retains its original evidence.
+
+| Operation pair | First lock holder | Committed outcome |
+| --- | --- | --- |
+| Edit / Publish | Edit | Past start and capacity 40 committed. Publish refused. Draft, zero rows. |
+| Edit / Publish | Publish | Publish succeeded, then Edit updated the Published row. Capacity 40, zero rows. |
+| Edit / Organizer Cancel | Edit | Past start committed. Cancel refused. Published, capacity 40, zero rows. |
+| Edit / Organizer Cancel | Organizer Cancel | Cancelled. Edit refused. Original start and capacity 30 retained. |
+| Edit / Administrator Cancel | Edit | Past start committed. Cancel refused. Published, capacity 40, zero rows. Page state retained. |
+| Edit / Administrator Cancel | Administrator Cancel | Cancelled. Edit refused. Original start, owner and capacity retained. Page state retained. |
+| Edit / Participant Cancel | Edit | Past start and capacity 2 committed. Registration cancellation refused. Both rows retained. |
+| Edit / Participant Cancel | Participant Cancel | Owned row removed. Edit accepted capacity 1 with the other Registration intact. |
+| Register / Organizer Cancel | Register | Registration committed before cancellation. One row retained at capacity 1. |
+| Register / Organizer Cancel | Organizer Cancel | Cancelled before Register. Registration refused, zero rows. |
+
+### Browser Compatibility and Accessibility
+
+Edge 158.0.4370.45 and Brave 158.1.100.62 independently exercised Visitor, Participant, Organizer and Administrator workflows at 375 and 1280 px. Both use Chromium. Tab/Shift+Tab, visible focus, Enter pagination, Space submission, associated labels, validation, confirmation, and responsive layout were observed. The positive workflows had no browser console errors. Formal accessibility certification and live-host verification remain open.
+
+### Performance Verification
+
+Single sequential Node 26.13.1 HTTPS client on local published Release with 500 Events and 2,000 Registrations. Times measure complete response retrieval.
+
+| Request | First (ms) | Seven warm requests (ms) | Warm median (ms) |
+| --- | ---: | --- | ---: |
+| `GET /Events` | 3175.10 | 169.36, 67.39, 15.33, 14.60, 14.68, 12.20, 14.49 | 14.68 |
+| `GET /Events/Details/6` | 146.46 | 15.06, 7.75, 9.50, 6.24, 8.59, 7.57, 8.26 | 8.26 |
+
+Earlier filtered browse at size 25 had a 20.31 ms warm median. Public eligibility, search and Category predicates preceded SQL count and bounded retrieval ordered by start and Event ID. Administrator paging used its separate all-owner/all-status scope. **NFR-PER-002 verified locally. NFR-PER-001 PARTIAL.** The first unfiltered browse exceeded two seconds and the approved environment remains pending.
+
+### Security and Operational Verification
+
+- Five Login or Register POSTs per minute per resolved MVC action and remote IP. Equivalent route variants shared a budget. Independent action/address budgets, replenishment, 429 and Retry-After were observed. Rejected Register wrote no user row. Untrusted forwarding did not reset the quota.
+- HTTP capture contained method, path, final status and duration for 200/429/500. The capture excluded fictional sensitive values. Structured events recorded trusted actor, action, target, outcome, trace and UTC time for privileged actions and refusals, with bounded failed-Login metadata.
+- Provisional `SA Western Standard Time` used UTC−04 even with an underlying UTC zone. Registration control and POST agreed before, at and after start. Blank, invalid and DST-observing settings were rejected at startup.
+- Identity ticket used Secure, HttpOnly, SameSite=Lax, Path=/ and no Expires or Max-Age. The same ticket reached the protected route after same-user restart. A new anonymous request redirected. Loopback responses had no HSTS, CSP, frame-protection, nosniff or Referrer-Policy headers.
+- The released application delivered fingerprinted CSS with ETag, conditional 304 and compression. Plain CSS was 9,156 bytes, Brotli 1,574 bytes and the gzip-requested response 1,908 bytes. The isolated CSS change changed its URL fingerprint and was restored.
+- NuGet.org reported no vulnerable direct or transitive packages for either project. Local tracked-input and secret-boundary inspections were completed. Production policy and host controls remain in [Production Readiness](docs/Production-Readiness.md).
+
+### Recovery and Incident Verification
+
+The [rehearsal record](docs/Recovery-and-Incident-Response.md#5-recovery-rehearsal-record) identifies the isolated 500-Event/2,000-Registration source and restore target. Backup used COPY_ONLY and CHECKSUM at December 4, 2026, 23:05:16 UTC−04. RESTORE VERIFYONLY passed, restoration succeeded, and data and constraints matched. The scoped runtime probe read 500 rows, updated one within a rollback, and received SQL error 262 on CREATE TABLE.
+
+An Administrator self-granted Organizer. The pre-grant ticket stayed denied, a fresh dual-role ticket could read the foreign roster, and membership removal left the old dual-role ticket usable. A fresh ticket was denied. Trusted audit fields supported the incident walkthrough. Immediate ticket revocation and institutional recovery/response policies remain open.
+
+### Local Release Artifact
+
+`CampusEvents-Release.tar`, 83,900,928 bytes. SHA-256 `500b4dc946967d627e75f12a6094aa653e05d0fd34b72957ad1c3fe47eb06740`. Source was the accepted Lesson 08 parent plus the verified, then-uncommitted Lesson 09 working tree.
+
+### Continuous Integration Verification
+
+Workflow `.github/workflows/cems-ci.yml`, Windows runner. This evidence is from the supplied GitHub review. The local TAR and CI ZIPs have separate provenance and digests.
+
+| Workflow run | Source revision / synthetic build revision | Tests passed / failed / skipped | Artifacts |
+| --- | --- | --- | --- |
+| [Initial success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47474540421), PR #1 | `d44b4f8df4f1793c4c2741662ecd15ae5efdeb80` / `1945b23392379534bd3ceb746dc62807a9f346cc` | 115 / 0 / 0 | `cems-test-results-47474540421`, `cems-release-1945b23392379534bd3ceb746dc62807a9f346cc`. Inner `cems-release.zip` SHA-256 `E52D9EA654F53F5DE0C9C74B57CBA1ABEEBF7B2FB0E8944FCCDB077FEF56D3FC`, matched by independent download and hashing with `certutil`. |
+| [Intentional failure](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47476390411), PR #2 | `77836ec9aaea4f90e9339050106e7cf514d968b7` / — | 115 / 1 intentional / 0 | `cems-test-results-47476390411`. Release publication, packaging and upload skipped. Zero Release artifacts. |
+| [Restored success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47477687069), PR #2 | `d490302e38e40dfc05c0f0febc8e90153122bec2` / `5be091b8ee28a67b974d08cb8ac195b10aa41d3f` | 115 / 0 / 0 | `cems-test-results-47477687069`, `cems-release-5be091b8ee28a67b974d08cb8ac195b10aa41d3f`. Inner ZIP SHA-256 `6A62D562FE6814869BDB0976DE53E925925876FD55CDCE8F402DCDF0D14F1A44`, from the CI log. |
+
+[Preliminary success](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47476200873) preceded the intentional failure commit on the disposable branch.
+
+Initial workflow/test durations were 9m 54s / 8m 18s. Intentional failure durations were 9m 13s / 7m 40s. The intentional `RegistrationServiceTests.TemporaryCiFailureGate` exited 1 after restore/build succeeded and TRX was uploaded. The gate passed by preventing Release. The temporary test produced an xUnit analyzer warning. The restored test run took 8m 7s and the reviewed branch comparison showed zero tracked-file differences from the original implementation. Keep both disposable commits out of lesson-09 and main. The GitHub Node.js 20 deprecation warning for `actions/upload-artifact@v4` was nonblocking.
+
+### Database Verification and Cleanup
+
+Original `CampusEventsDb` remained read-only with 7 Events, 3 Categories, 3 Identity users, 2 roles, 2 memberships, 0 Registrations and 4 migrations. Before/after SHA-256 matched `89E73E425F1DB8B09C82BD840FC3034402AC259F4E8FA2E4DD3940BE277A9340`. Final counts were zero fixture databases, disposable Lesson 09 databases, open verification write transactions, verification listeners and temporary verification directories.
+
+### Checkpoint and Deferred Boundaries
+
+The local build, startup and regressions, prescribed manual scenarios, controlled SQL schedules, browser checks, diagnostics, isolated recovery, Release, and CI failure-gate checks passed for Lesson 09. PR #1 integration and documentation-revision validation remain pending. Production promotion remains a no-go pending host approval, migration and runtime authorities, live smoke tests, production security controls, institutional policies and approved-environment performance. Lesson 10 and optional exercises remain outside this slice.

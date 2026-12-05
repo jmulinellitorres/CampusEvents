@@ -12,20 +12,33 @@ namespace CampusEvents.Controllers;
 public class AdminUsersController : Controller
 {
 	private readonly UserManager<ApplicationUser> _userManager;
+	private readonly ILogger<AdminUsersController> _logger;
+	private readonly TimeProvider _timeProvider;
 
-	public AdminUsersController(UserManager<ApplicationUser> userManager)
+	public AdminUsersController(
+			UserManager<ApplicationUser> userManager,
+			ILogger<AdminUsersController> logger,
+			TimeProvider timeProvider)
 	{
 		_userManager = userManager;
+		_logger = logger;
+		_timeProvider = timeProvider;
 	}
 
 	[HttpGet]
 	public async Task<IActionResult> Index()
 	{
-		var users = await _userManager.Users.AsNoTracking().OrderBy(user => user.Email).ToListAsync();
+		var users = await _userManager.Users
+				.AsNoTracking()
+				.OrderBy(user => user.Email)
+				.ToListAsync();
 
-		var organizers = await _userManager.GetUsersInRoleAsync(RoleNames.Organizer);
+		var organizers = await _userManager
+				.GetUsersInRoleAsync(RoleNames.Organizer);
 
-		var organizerIds = organizers.Select(user => user.Id).ToHashSet();
+		var organizerIds = organizers
+				.Select(user => user.Id)
+				.ToHashSet();
 
 		var model = users.Select(user => new AdminUserViewModel
 		{
@@ -46,26 +59,39 @@ public class AdminUsersController : Controller
 
 		if (user is null)
 		{
+			LogSecurityEvent("OrganizerGrant", null, "Denied");
+
 			return NotFound();
 		}
 
-		if (await _userManager.IsInRoleAsync(user, RoleNames.Organizer))
+		if (await _userManager.IsInRoleAsync(
+				user, RoleNames.Organizer))
 		{
-			TempData["ErrorMessage"] = "This user already has Organizer access.";
+			LogSecurityEvent("OrganizerGrant", user.Id, "Denied");
+
+			TempData["ErrorMessage"] =
+					"This user already has Organizer access.";
 
 			return RedirectToAction(nameof(Index));
 		}
 
-		var result = await _userManager.AddToRoleAsync(user, RoleNames.Organizer);
+		var result = await _userManager.AddToRoleAsync(
+				user, RoleNames.Organizer);
 
 		if (!result.Succeeded)
 		{
-			TempData["ErrorMessage"] = "Organizer access could not be granted.";
+			LogSecurityEvent("OrganizerGrant", user.Id, "Failed");
+
+			TempData["ErrorMessage"] =
+					"Organizer access could not be granted.";
 
 			return RedirectToAction(nameof(Index));
 		}
 
-		TempData["StatusMessage"] = $"Organizer access was granted to {user.DisplayName}.";
+		LogSecurityEvent("OrganizerGrant", user.Id, "Succeeded");
+
+		TempData["StatusMessage"] =
+				$"Organizer access was granted to {user.DisplayName}.";
 
 		return RedirectToAction(nameof(Index));
 	}
@@ -78,27 +104,56 @@ public class AdminUsersController : Controller
 
 		if (user is null)
 		{
+			LogSecurityEvent("OrganizerRemove", null, "Denied");
+
 			return NotFound();
 		}
 
-		if (!await _userManager.IsInRoleAsync(user, RoleNames.Organizer))
+		if (!await _userManager.IsInRoleAsync(
+				user, RoleNames.Organizer))
 		{
-			TempData["ErrorMessage"] = "This user does not currently have Organizer access.";
+			LogSecurityEvent("OrganizerRemove", user.Id, "Denied");
+
+			TempData["ErrorMessage"] =
+					"This user does not currently have Organizer access.";
 
 			return RedirectToAction(nameof(Index));
 		}
 
-		var result = await _userManager.RemoveFromRoleAsync(user, RoleNames.Organizer);
+		var result = await _userManager.RemoveFromRoleAsync(
+				user, RoleNames.Organizer);
 
 		if (!result.Succeeded)
 		{
-			TempData["ErrorMessage"] = "Organizer access could not be removed.";
+			LogSecurityEvent("OrganizerRemove", user.Id, "Failed");
+
+			TempData["ErrorMessage"] =
+					"Organizer access could not be removed.";
 
 			return RedirectToAction(nameof(Index));
 		}
 
-		TempData["StatusMessage"] = $"Organizer access was removed from {user.DisplayName}.";
+		LogSecurityEvent("OrganizerRemove", user.Id, "Succeeded");
+
+		TempData["StatusMessage"] =
+				$"Organizer access was removed from {user.DisplayName}.";
 
 		return RedirectToAction(nameof(Index));
+	}
+
+	private void LogSecurityEvent(
+			string action,
+			string? targetId,
+			string outcome)
+	{
+		_logger.LogInformation(
+				"Security action {Action} by {ActorId} on {TargetType}/{TargetId}: {Outcome}; trace {TraceId}; UTC {OccurredAtUtc}",
+				action,
+				_userManager.GetUserId(User),
+				"User",
+				targetId,
+				outcome,
+				HttpContext.TraceIdentifier,
+				_timeProvider.GetUtcNow());
 	}
 }

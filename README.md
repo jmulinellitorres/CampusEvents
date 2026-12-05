@@ -1,45 +1,335 @@
 # Campus Events Management System (CEMS)
 
-Course Project #1. The Lesson 05 checkpoint includes a public Event catalog with search, Category filters, pagination and Details; ASP.NET Core Identity accounts; and an Organizer area for creating and editing owned Draft Events.
+Course Project #1.
+
+CEMS is a server-rendered ASP.NET Core MVC/Razor application
+with ASP.NET Core Identity, Entity Framework Core, SQL Server,
+project-owned CSS and xUnit regression tests.
+
+## Application features
+
+- Public Event catalog with search, Category filtering,
+  pagination and Event Details.
+- Account registration, login and logout.
+- Participant Event registration, availability and cancellation.
+- Organizer Event creation, editing, publication,
+  cancellation and eligible Draft deletion.
+- Organizer Registration oversight.
+- Administrator Event oversight and cancellation.
+- Administrator Organizer membership management.
+- Administrator Category management.
+- Account-request rate limiting.
+- Production-safe unexpected-error handling.
+- Metadata-only HTTP logging and bounded security-event logging.
+- Coordinated SQL Server Event mutations.
+
+## Repository layout
+
+| Path                                   | Purpose                                                  |
+| -------------------------------------- | -------------------------------------------------------- |
+| CampusEvents.slnx                      | Solution file                                            |
+| src/CampusEvents/                      | ASP.NET Core MVC application                             |
+| src/CampusEvents/Migrations/           | EF Core database migrations                              |
+| tests/CampusEvents.Tests/              | Relational and authenticated HTTP tests                  |
+| RTM.md                                 | Cumulative requirements traceability and lesson evidence |
+| docs/Project1-Traceability.md          | Project requirements and acceptance record               |
+| docs/Production-Readiness.md           | Operational controls and readiness decisions             |
+| docs/Operations-SOP.md                 | Release and deployment procedure                         |
+| docs/Recovery-and-Incident-Response.md | Recovery runbook and incident playbook                   |
+| .github/workflows/                     | GitHub Actions workflows                                 |
 
 ## Prerequisites
 
-- .NET 10 SDK
-- SQL Server Express LocalDB on Windows for Development and the default test fixture
-- A trusted ASP.NET Core Development certificate for local HTTPS
+- Windows with SQL Server Express LocalDB for the default
+  Development and relational testing environment.
+- .NET 10 SDK.
+- A trusted ASP.NET Core Development certificate for local HTTPS.
+- Git.
 
-## Restore, build, and test
+Accepted Lesson 08 tooling baseline:
 
-Run from the solution folder:
+| Component                     | Version     |
+| ----------------------------- | ----------- |
+| .NET SDK                      | 10.0.400    |
+| Target framework              | net10.0     |
+| EF Core and Identity packages | 10.0.13     |
+| EF Core tools                 | 10.0.13     |
+| SQL Server Express LocalDB    | 17.0.1000.7 |
+
+Use versions compatible with the actual project files and
+the checked-in local tool manifest.
+
+Confirm installed versions:
 
 ```powershell
-dotnet restore
+dotnet --info
 dotnet tool restore
-dotnet build
-dotnet test --no-build
+dotnet ef --version
+sqllocaldb info MSSQLLocalDB
 ```
 
-Tests apply the checked-in migrations to isolated databases and remove those databases at the end. They run independently of the Development connection and classroom credentials. If your instructor authorizes a different SQL Server test instance, set `CEMS_TEST_SQLSERVER` to a connection targeting its `master` catalog, with permissions to create and remove fixture-owned databases.
+Lesson 09 execution environment and dependency findings are
+recorded in the project verification evidence.
 
-## Configure Development and apply migrations
+## Restore and build
 
-Use a dedicated local catalog. Choose a new name for a fresh setup. For an existing Development catalog, confirm the target and take a backup before applying pending migrations.
+From the solution root:
+
+```powershell
+dotnet restore .\CampusEvents.slnx
+dotnet tool restore
+dotnet build .\CampusEvents.slnx
+```
+
+## Development configuration
+
+Use a dedicated local database.
+
+Choose a new database name for a fresh setup. Before applying
+migrations to an existing database, confirm its identity and
+create an authorized backup.
+
+Configure Development user secrets:
 
 ```powershell
 dotnet user-secrets set 'ConnectionStrings:DefaultConnection' 'Server=(localdb)\MSSQLLocalDB;Database=CampusEventsDb;Integrated Security=True;TrustServerCertificate=True' --project src/CampusEvents
+
 dotnet user-secrets set 'SeedAccounts:Administrator:Email' 'admin@campus.local' --project src/CampusEvents
+
 dotnet user-secrets set 'SeedAccounts:Organizer:Email' 'organizer@campus.local' --project src/CampusEvents
 ```
 
-Set `SeedAccounts:Administrator:Password` and `SeedAccounts:Organizer:Password` using `dotnet user-secrets set <key> <value> --project src/CampusEvents`. Use distinct local passwords with at least eight characters, including uppercase, lowercase, and a digit. Keep the values in Development user secrets.
+Set the following keys using Development user secrets:
+
+- SeedAccounts:Administrator:Password
+- SeedAccounts:Organizer:Password
+
+Use distinct local passwords with at least eight characters,
+including uppercase, lowercase and a digit.
+
+The command format is:
+
+```powershell
+dotnet user-secrets set '<key>' '<your-local-password>' --project src/CampusEvents
+```
+
+Replace the placeholders locally. Do not commit actual passwords.
+
+If user secrets have not been initialized for the application,
+initialize them before setting the required configuration values.
+
+Development seeding is environment-gated. Production deployment
+must not use Development seed credentials.
+
+## Application-time configuration
+
+The application uses an explicit application-local wall-clock
+schedule supplied through ApplicationTimeProvider.
+
+Configuration key:
+
+```text
+ApplicationTime:TimeZoneId
+```
+
+The provisional classroom setting is SA Western Standard Time,
+preserving the inherited UTC-04 non-DST convention.
+
+The application validates the configured time zone at startup.
+
+Institutional production time-zone and DST policy approval
+remain separate operational decisions.
+
+## Database migrations and application startup
+
+From the solution root in PowerShell:
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
+
+dotnet tool run dotnet-ef migrations list --project src/CampusEvents --startup-project src/CampusEvents
+
 dotnet tool run dotnet-ef database update --project src/CampusEvents --startup-project src/CampusEvents
+
 dotnet dev-certs https --trust
+
 dotnet run --project src/CampusEvents --launch-profile https
 ```
 
-Open the HTTPS URL printed by the application. Use **Events** for the public catalog, **Register** for an ordinary account, or sign in with the configured Organizer credentials to open **Organizer Events**.
+Open the HTTPS URL printed by the application.
 
-The cumulative [RTM](RTM.md) records the lesson checkpoints and verification evidence.
+Use Ctrl+C to stop the application.
+
+Do not drop or recreate an existing application database to
+resolve a migration problem.
+
+## Application roles
+
+| Actor                       | Access                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| Visitor                     | Public Event catalog, account registration and login                                         |
+| Participant                 | Authenticated Event registration and owned Registration cancellation                         |
+| Organizer                   | Owned Event management and owned Registration oversight                                      |
+| Administrator               | Application-wide Event oversight, Organizer membership and Category management               |
+| Organizer and Administrator | Independent role permissions, including the explicit cross-owner Registration read exception |
+
+Organizer mutations remain owner-scoped even for dual-role users.
+
+An Administrator-only account cannot access the Organizer
+Registration-detail endpoint.
+
+Organizer membership changes may require a fresh sign-in
+before authentication-cookie claims reflect the updated roles.
+
+## Automated tests
+
+From the solution root:
+
+```powershell
+dotnet build .\CampusEvents.slnx -c Release
+
+dotnet test .\tests\CampusEvents.Tests\CampusEvents.Tests.csproj -c Release --no-build --logger "console;verbosity=normal"
+```
+
+The tests use real SQL Server relational databases and
+authenticated HTTP requests.
+
+They apply checked-in migrations to GUID-named isolated
+databases and remove fixture-owned databases when finished.
+
+Tests run independently of the Development connection and
+classroom account credentials.
+
+If the instructor authorizes another SQL Server test instance,
+set CEMS_TEST_SQLSERVER to a connection targeting its master
+catalog with permission to create and remove fixture-owned
+test databases.
+
+Never point test configuration at a live application database.
+
+## Concurrency verification
+
+Event mutations use the shared EventWriteLock protocol.
+
+The authoritative decision occurs inside a SQL Server transaction
+using the Event row as the coordination point.
+
+### Final-seat verification
+
+Two complementary procedures are required:
+
+1. Run the relational competing-registration test against
+   an isolated Event with one remaining place. Verify that
+   only one current Registration is persisted.
+
+2. Conduct a controlled two-session SQL Server lock experiment.
+   Hold the Event-row update lock in one authorized test
+   transaction, submit a competing registration request,
+   observe the blocking relationship, release the first
+   transaction and verify the final persisted state.
+
+Use isolated synthetic data and record the actual observations.
+
+Do not treat simultaneous HTTP submission alone as proof
+that a particular lock ordering was observed.
+
+The regression suite also covers the applicable ordered
+Event Edit, lifecycle mutation and Participant cancellation
+interleavings.
+
+## Error handling and account protection
+
+Non-Development unexpected exceptions use the shared generic
+Error page with HTTP 500 and a correlation reference.
+
+Expected authorization, validation, ownership and business-rule
+refusals retain their established responses.
+
+Account Login and Register POST requests use the account-post
+rate-limiting policy.
+
+The laboratory configuration allows five requests per minute
+per resolved MVC account action and remote-IP partition.
+Equivalent route variations share the same request budget.
+
+Production request budgets and institutional account policies
+require separate operational approval.
+
+## Security and diagnostic logging
+
+HTTP logging is restricted to:
+
+- Request method.
+- Request path.
+- Response status.
+- Request duration.
+
+Structured security-event logs contain bounded action,
+actor, target, outcome, UTC timestamp and correlation metadata.
+
+Passwords, authentication cookies, form values, participant
+rosters and connection-string values must not be committed
+or included in retained verification records.
+
+## Quality and verification evidence
+
+Review the cumulative RTM and project traceability record
+for actual automated and manual verification results.
+
+Browser compatibility verification must identify the tested
+browser names, versions, workflows and observed outcomes.
+
+Accessibility checks cover keyboard operation, focus,
+form labels, validation feedback and responsive layouts.
+
+Performance verification must record the specified data
+volume, workload, environment and measured results.
+
+Do not interpret planned tests as executed evidence.
+
+## Release publication
+
+From the solution root:
+
+```powershell
+dotnet publish .\src\CampusEvents\CampusEvents.csproj -c Release -o .\artifacts\CampusEvents-Release
+
+tar -cf .\artifacts\CampusEvents-Release.tar -C .\artifacts\CampusEvents-Release .
+
+certutil -hashfile .\artifacts\CampusEvents-Release.tar SHA256
+```
+
+Record the source revision, test results, artifact name
+and actual SHA-256 digest.
+
+Generated Release output and archives must remain outside
+source-control staging.
+
+## Continuous Integration
+
+The [Lesson 09 workflow](.github/workflows/cems-ci.yml) restores, builds, tests with SQL Server and packages a Release ZIP on a Windows runner. CI passed all 115 tests. The intentional failure blocked Release publication, and the restored disposable branch passed all 115 again.
+
+See the [RTM verification record](RTM.md#continuous-integration-verification) and [Release evidence](docs/Project1-Traceability.md#continuous-integration-and-release-evidence).
+
+## Production deployment
+
+Lesson 10 establishes the approved hosting environment,
+production database configuration, migration procedure,
+continuous deployment and live smoke verification.
+
+Production configuration uses protected host settings rather
+than tracked credential values.
+
+The deployment operator must review the intended database,
+migration history, artifact checksum, recovery point,
+runtime authority and operational controls before promotion.
+
+Production deployment URL: Pending Lesson 10.
+
+## Project documentation
+
+- [Cumulative Requirements Traceability Matrix](RTM.md)
+- [Project traceability and acceptance evidence](docs/Project1-Traceability.md)
+- [Production readiness](docs/Production-Readiness.md)
+- [Deployment standard operating procedure](docs/Operations-SOP.md)
+- [Recovery and incident response](docs/Recovery-and-Incident-Response.md)
