@@ -20,45 +20,21 @@ public class RegistrationServiceTests
 		IsolatedSqlServerDatabase database, EventStatus status, int capacity, FakeTimeProvider clock)
 	{
 		await using var db = database.CreateContext();
-		var organizer = new ApplicationUser
-		{
-			Id = Guid.NewGuid().ToString("N"),
-			UserName = "organizer@test.local",
-			Email = "organizer@test.local",
-			DisplayName = "Test Organizer"
-		};
-		var a = new ApplicationUser
-		{
-			Id = Guid.NewGuid().ToString("N"),
-			UserName = "a@test.local",
-			Email = "a@test.local",
-			DisplayName = "Test A"
-		};
-		var b = new ApplicationUser
-		{
-			Id = Guid.NewGuid().ToString("N"),
-			UserName = "b@test.local",
-			Email = "b@test.local",
-			DisplayName = "Test B"
-		};
+		var organizer = new ApplicationUser { Id = Guid.NewGuid().ToString("N"), UserName = "organizer@test.local",
+			Email = "organizer@test.local", DisplayName = "Test Organizer" };
+		var a = new ApplicationUser { Id = Guid.NewGuid().ToString("N"), UserName = "a@test.local",
+			Email = "a@test.local", DisplayName = "Test A" };
+		var b = new ApplicationUser { Id = Guid.NewGuid().ToString("N"), UserName = "b@test.local",
+			Email = "b@test.local", DisplayName = "Test B" };
 		db.Users.AddRange(organizer, a, b);
 		var category = new Category { Name = "Concurrency Test Category" };
 		db.Categories.Add(category);
 		await db.SaveChangesAsync();
 		var start = clock.GetLocalNow().DateTime.AddDays(1);
-		var item = new Event
-		{
-			Title = "Capacity Test Event",
-			Description = "Current Registration test",
-			Location = "Library Room",
-			CategoryId = category.Id,
-			OrganizerId = organizer.Id,
-			Status = status,
-			StartDateTime = start,
-			EndDateTime = start.AddHours(2),
-			Capacity = capacity,
-			CreatedAt = clock.GetLocalNow().DateTime
-		};
+		var item = new Event { Title = "Capacity Test Event", Description = "Current Registration test",
+			Location = "Library Room", CategoryId = category.Id, OrganizerId = organizer.Id,
+			Status = status, StartDateTime = start, EndDateTime = start.AddHours(2), Capacity = capacity,
+			CreatedAt = clock.GetLocalNow().DateTime };
 		db.Events.Add(item);
 		await db.SaveChangesAsync();
 		return (item.Id, a.Id, b.Id);
@@ -121,10 +97,5 @@ public class RegistrationServiceTests
 		var capacity = await verify.Events.Where(e => e.Id == eventId).Select(e => e.Capacity).SingleAsync();
 		Assert.Equal(1, count);
 		Assert.True(count <= capacity);
-	}
-	[Fact]
-	public void TemporaryCiFailureGate()
-	{
-		Assert.True(false, "Intentional Lesson 09 CI failure-gate verification.");
 	}
 }
