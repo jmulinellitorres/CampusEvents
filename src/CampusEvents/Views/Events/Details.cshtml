@@ -38,3 +38,10 @@
 <p>
 	<a asp-controller="Events" asp-action="Index">Back to Events</a>
 </p>
+
+@if (Model.Status == CampusEvents.Models.EventStatus.Cancelled)
+{
+	<p class="error-message" role="status">
+		This Event has been cancelled.
+	</p>
+}
