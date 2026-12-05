@@ -65,44 +65,47 @@ else
 				</div>
 
 				<div class="event-actions">
+					<a asp-controller="Events" asp-action="Registrations" asp-route-id="@eventItem.Id"
+						class="button-secondary">View Registrations</a>
+
 					@if (eventItem.Status == EventStatus.Draft)
 					{
-						<a asp-controller="Events" asp-action="Edit" asp-route-id="@eventItem.Id" class="button-secondary">Edit</a>
+							<a asp-controller="Events" asp-action="Edit" asp-route-id="@eventItem.Id" class="button-secondary">Edit</a>
 
-						@if (eventItem.StartDateTime > now)
-						{
-							<form asp-controller="Events" asp-action="Publish" asp-route-id="@eventItem.Id" method="post"
-										asp-antiforgery="true" class="event-action-form">
-								<button type="submit" class="button-primary">
-									Publish
-								</button>
-							</form>
+							@if (eventItem.StartDateTime > now)
+							{
+								<form asp-controller="Events" asp-action="Publish" asp-route-id="@eventItem.Id" method="post"
+											asp-antiforgery="true" class="event-action-form">
+									<button type="submit" class="button-primary">
+										Publish
+									</button>
+								</form>
+							}
+
+							<a asp-controller="Events" asp-action="Delete" asp-route-id="@eventItem.Id" class="button-danger">Delete Draft</a>
 						}
-
-						<a asp-controller="Events" asp-action="Delete" asp-route-id="@eventItem.Id" class="button-danger">Delete Draft</a>
-					}
 					else if (eventItem.Status == EventStatus.Published)
-					{
-						<a asp-action="Details" asp-route-id="@eventItem.Id" class="button-secondary">View Details</a>
-
-						<a asp-controller="Events" asp-action="Edit" asp-route-id="@eventItem.Id" class="button-secondary">Edit</a>
-
-						@if (eventItem.StartDateTime > now)
 						{
-							<form asp-controller="Events" asp-action="Cancel" asp-route-id="@eventItem.Id" method="post"
-										asp-antiforgery="true" class="event-action-form">
-								<button type="submit" class="button-danger">
-									Cancel Event
-								</button>
-							</form>
+							<a asp-action="Details" asp-route-id="@eventItem.Id" class="button-secondary">View Details</a>
+
+							<a asp-controller="Events" asp-action="Edit" asp-route-id="@eventItem.Id" class="button-secondary">Edit</a>
+
+							@if (eventItem.StartDateTime > now)
+							{
+								<form asp-controller="Events" asp-action="Cancel" asp-route-id="@eventItem.Id" method="post"
+											asp-antiforgery="true" class="event-action-form">
+									<button type="submit" class="button-danger">
+										Cancel Event
+									</button>
+								</form>
+							}
 						}
-					}
-					else if (eventItem.Status == EventStatus.Cancelled)
-					{
-						<a asp-action="Details" asp-route-id="@eventItem.Id" class="button-secondary">View Details</a>
-					}
-				</div>
-			</article>
-		}
-	</div>
-}
+						else if (eventItem.Status == EventStatus.Cancelled)
+						{
+							<a asp-action="Details" asp-route-id="@eventItem.Id" class="button-secondary">View Details</a>
+						}
+					</div>
+				</article>
+			}
+		</div>
+	}

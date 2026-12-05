@@ -46,15 +46,24 @@
 								</a>
 							</li>
 						}
+
+						@if (User.IsInRole(RoleNames.Administrator))
+						{
+							<li>
+								<a class="site-nav-link" asp-controller="Admin" asp-action="Index">
+									Administration
+								</a>
+							</li>
+						}
 					}
 					else
 					{
-						<li>
-							<a class="site-nav-link" asp-controller="Account" asp-action="Register">Register</a>
-						</li>
-						<li>
-							<a class="site-nav-link" asp-controller="Account" asp-action="Login">Login</a>
-						</li>
+					<li>
+						<a class="site-nav-link" asp-controller="Account" asp-action="Register">Register</a>
+					</li>
+					<li>
+						<a class="site-nav-link" asp-controller="Account" asp-action="Login">Login</a>
+					</li>
 					}
 				</ul>
 

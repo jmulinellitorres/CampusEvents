@@ -472,17 +472,17 @@ The current-Registration count condition for Draft deletion and the current-Regi
 
 ### SRS Traceability Matrix Update with Evidence
 
-| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
-| --- | --- | --- | --- | --- |
-| `UC-003`; `FR-REG-001`–`FR-REG-005`; `BR-REG-001`–`BR-REG-004` | `Registration`, `RegistrationService`, protected Register POST, SQL Server indexes/transaction | SQL uniqueness, 3 relational cases, protected HTTP cases, manual 1–5 and 14, and observed SQL lock wait passed. | VERIFIED FOR LESSON SLICE | Final seat persisted once. |
-| `UC-004`; `FR-REG-006`–`FR-REG-008`; `BR-REG-005`–`BR-REG-006` | Mine, owner-scoped Cancel, derived counts | Mine scope, foreign and own cancellation, started and future Cancelled cases passed in manual 6–10. | VERIFIED FOR LESSON SLICE | Fixed-clock HTTP confirmed equality refusal. |
-| `FR-SRH-004`; `FR-SRH-008` | Details view model and persisted counts; retained Cancelled visibility | Direct Details case and HTTPS Details checks passed. Counts updated after Register and Cancel. | VERIFIED FOR LESSON SLICE | Published/Cancelled returned 200. Draft/missing returned 404. |
-| `FR-EVT-011`; `BR-EVT-008` | Transactional Draft Delete POST and Registration existence check | HTTP regression and manual 11 preserved the Draft and its current row. | VERIFIED FOR LESSON SLICE | An unregistered Draft still deleted. |
-| `FR-EVT-004`; `FR-EVT-006`; `BR-EVT-009` | Owned Edit transaction and current Registration count floor | Capacity-floor, ordered and competing HTTP cases plus manual 12–15 passed. | VERIFIED FOR LESSON SLICE | Owner/status retention and coordinated count checks observed. |
-| `NFR-REL-001`–`NFR-REL-003`; `AC-005`; `AC-009` | SQL Server persistence, constraints, coordinated writers, controlled rejections | Migration and direct SQL constraint probes passed. Rejected and racing writes preserved the invariant. | PARTIAL | Evidence covers Registration and current Organizer workflows. |
-| `AC-004` | Participant Register, Mine, Cancel | Registration, Mine and cancellation produced the expected HTTPS and SQL outcomes. | VERIFIED FOR LESSON SLICE | Edge keyboard workflow also passed. |
-| `AC-010` | Existing cumulative test suite plus added registration tests | 69 discovered/executed/passed, 0 failed, 0 skipped. All 56 inherited cases retained. | PARTIAL | Broader final-system test coverage remains open. |
-| `FR-ACC-006` | Participant/Organizer authorization retained | Anonymous requests challenged, tokenless POST returned 400 and foreign cancellation returned 404. | PARTIAL | Administrator scope remains open. |
+| Requirement / Reference                                        | Implementation / Artifact                                                                      | Verification / Evidence                                                                                         | Status                    | Notes                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------- |
+| `UC-003`; `FR-REG-001`–`FR-REG-005`; `BR-REG-001`–`BR-REG-004` | `Registration`, `RegistrationService`, protected Register POST, SQL Server indexes/transaction | SQL uniqueness, 3 relational cases, protected HTTP cases, manual 1–5 and 14, and observed SQL lock wait passed. | VERIFIED FOR LESSON SLICE | Final seat persisted once.                                    |
+| `UC-004`; `FR-REG-006`–`FR-REG-008`; `BR-REG-005`–`BR-REG-006` | Mine, owner-scoped Cancel, derived counts                                                      | Mine scope, foreign and own cancellation, started and future Cancelled cases passed in manual 6–10.             | VERIFIED FOR LESSON SLICE | Fixed-clock HTTP confirmed equality refusal.                  |
+| `FR-SRH-004`; `FR-SRH-008`                                     | Details view model and persisted counts; retained Cancelled visibility                         | Direct Details case and HTTPS Details checks passed. Counts updated after Register and Cancel.                  | VERIFIED FOR LESSON SLICE | Published/Cancelled returned 200. Draft/missing returned 404. |
+| `FR-EVT-011`; `BR-EVT-008`                                     | Transactional Draft Delete POST and Registration existence check                               | HTTP regression and manual 11 preserved the Draft and its current row.                                          | VERIFIED FOR LESSON SLICE | An unregistered Draft still deleted.                          |
+| `FR-EVT-004`; `FR-EVT-006`; `BR-EVT-009`                       | Owned Edit transaction and current Registration count floor                                    | Capacity-floor, ordered and competing HTTP cases plus manual 12–15 passed.                                      | VERIFIED FOR LESSON SLICE | Owner/status retention and coordinated count checks observed. |
+| `NFR-REL-001`–`NFR-REL-003`; `AC-005`; `AC-009`                | SQL Server persistence, constraints, coordinated writers, controlled rejections                | Migration and direct SQL constraint probes passed. Rejected and racing writes preserved the invariant.          | PARTIAL                   | Evidence covers Registration and current Organizer workflows. |
+| `AC-004`                                                       | Participant Register, Mine, Cancel                                                             | Registration, Mine and cancellation produced the expected HTTPS and SQL outcomes.                               | VERIFIED FOR LESSON SLICE | Edge keyboard workflow also passed.                           |
+| `AC-010`                                                       | Existing cumulative test suite plus added registration tests                                   | 69 discovered/executed/passed, 0 failed, 0 skipped. All 56 inherited cases retained.                            | PARTIAL                   | Broader final-system test coverage remains open.              |
+| `FR-ACC-006`                                                   | Participant/Organizer authorization retained                                                   | Anonymous requests challenged, tokenless POST returned 400 and foreign cancellation returned 404.               | PARTIAL                   | Administrator scope remains open.                             |
 
 ### Evidence Context
 
@@ -498,13 +498,13 @@ The current-Registration count condition for Draft deletion and the current-Regi
 
 ### Initial Application Checkpoint
 
-| Group | Observed checks | Result |
-| --- | --- | --- |
-| Application and database (5) | Build, HTTPS startup, applied migration, SQL constraints, inherited Event and Identity access. | PASS |
-| Event Details (8) | Capacity/count, anonymous Login link, eligible Register, confirmation and new counts, already-registered state, full state, Cancelled Details without Register, Draft/missing 404. | PASS |
-| My Registrations (8) | Navigation, current rows, foreign rows absent, own Cancel, released capacity, foreign refusal, started refusal, future Cancelled cancellation. | PASS |
-| Organizer (7) | Create, Publish/Cancel, unregistered Draft deletion, registered Draft refusal, Capacity floor, valid Capacity change, and retained ownership and protected-field safeguards. Edge also verified foreign Edit GET and POST 404 and a valid owned Edit with forged owner/status. SQL showed only Title and Capacity changed. | PASS |
-| Regression and interface (8) | Search/Category, sizes 10/25/50, invalid size 400, navigation/Login/POST Logout, named controls, visible focus, 375/1280 px layout, and status/alert feedback. | PASS |
+| Group                        | Observed checks                                                                                                                                                                                                                                                                                                            | Result |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Application and database (5) | Build, HTTPS startup, applied migration, SQL constraints, inherited Event and Identity access.                                                                                                                                                                                                                             | PASS   |
+| Event Details (8)            | Capacity/count, anonymous Login link, eligible Register, confirmation and new counts, already-registered state, full state, Cancelled Details without Register, Draft/missing 404.                                                                                                                                         | PASS   |
+| My Registrations (8)         | Navigation, current rows, foreign rows absent, own Cancel, released capacity, foreign refusal, started refusal, future Cancelled cancellation.                                                                                                                                                                             | PASS   |
+| Organizer (7)                | Create, Publish/Cancel, unregistered Draft deletion, registered Draft refusal, Capacity floor, valid Capacity change, and retained ownership and protected-field safeguards. Edge also verified foreign Edit GET and POST 404 and a valid owned Edit with forged owner/status. SQL showed only Title and Capacity changed. | PASS   |
+| Regression and interface (8) | Search/Category, sizes 10/25/50, invalid size 400, navigation/Login/POST Logout, named controls, visible focus, 375/1280 px layout, and status/alert feedback.                                                                                                                                                             | PASS   |
 
 Checkpoint total: 36 PASS, 0 FAIL, 0 NOT EXECUTED. The Organizer follow-up ran in a separate disposable Development catalog at approximately 20:37 local. The owned Published ID 6 retained its owner, status and CreatedAt when Capacity increased 40 → 41. The foreign Draft ID 7 existed before both 404 probes and its full row stayed unchanged.
 
@@ -512,12 +512,12 @@ Checkpoint total: 36 PASS, 0 FAIL, 0 NOT EXECUTED. The Organizer follow-up ran i
 
 `dotnet --info` and `dotnet restore .\CampusEvents.slnx` ran. The default Debug output was locked by an existing app process. Release `dotnet build .\CampusEvents.slnx --no-restore -c Release` passed with 0 warnings and 0 errors. The test project ran with `-c Release --no-build --no-restore --list-tests` and then `--logger "console;verbosity=normal"`.
 
-| Inventory | Result |
-| --- | --- |
-| Retained and added | 56 inherited cases retained. Added 3 service, 1 direct Details and 9 HTTP cases, including two ordered Register/Edit cases. |
-| Discovery | 42 methods, 69 cases. 39 parameterized cases across 12 methods. |
-| Executed | 69 passed, 0 failed, 0 skipped in 4.8497 minutes. |
-| Case totals by class | Authentication HTTP 8, Events controller 15, Events HTTP 3, Organizer HTTP 40, Registration service 3. |
+| Inventory            | Result                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Retained and added   | 56 inherited cases retained. Added 3 service, 1 direct Details and 9 HTTP cases, including two ordered Register/Edit cases. |
+| Discovery            | 42 methods, 69 cases. 39 parameterized cases across 12 methods.                                                             |
+| Executed             | 69 passed, 0 failed, 0 skipped in 4.8497 minutes.                                                                           |
+| Case totals by class | Authentication HTTP 8, Events controller 15, Events HTTP 3, Organizer HTTP 40, Registration service 3.                      |
 
 Tests used isolated migrated LocalDB catalogs and the existing fixed UTC−04 clock. The separate exact-start HTTP verification set application-local time to 2026-04-15 12:00 UTC−04.
 
@@ -525,25 +525,25 @@ Tests used isolated migrated LocalDB catalogs and the existing fixed UTC−04 cl
 
 Event fixture starts were at 20:29 local: IDs 8–11 on Dec. 6–9, ID 12 on Dec. 3, and IDs 13–16 on Dec. 10–13. Status is Published unless Draft or Cancelled is specified. Registration numbers refer to persisted rows in the disposable catalog.
 
-| Scenario | Actor, actual HTTP response and feedback | Before → after SQL evidence | Result |
-| --- | --- | --- | --- |
-| 1. Valid enrollment and availability | A, Register 8 POST → 302 Details, then 200 with confirmation and already-registered state. | Capacity 2, 0 → 1 (row 1). Remaining 1. | PASS |
-| 2. Duplicate enrollment | A, Register 8 POST → 302 Details, duplicate alert. | Row 1 retained, count 1 → 1. Unique pair verified. | PASS |
-| 3. Full Event | B registered successfully. C’s Register 8 POST → 302 Details, Full alert. | Capacity 2, rows 1 → 1 and 2, then unchanged at count 2. | PASS |
-| 4. Ineligible Event | A, Register POSTs for Draft 10, Cancelled 11 and started 12 → 302 Events, unavailable alert. Draft Details 404. Fixed-clock Register 19 at exact start also returned 302 Events with the alert. | Capacity 2 and count 0 → 0 for each probe. | PASS |
-| 5. Anonymous or tokenless POST | Register 9 POST returned 302 Login for anonymous, 400 for signed-in A without a token. | Capacity 2 and count 0 → 0. | PASS |
-| 6. Mine scope | A and B each got Mine 200 with only their own rows. A’s separate Event 13 was absent from B’s page. | ID 8 rows 1 (A), 2 (B) remained. ID 13 row 3 belonged to A. | PASS |
-| 7. Own cancellation before start | A, Cancel row 1 POST → 302 Mine, success. Details 8 current count decreased. | ID 8 rows 1 and 2 → row 2. Capacity stayed 2. | PASS |
-| 8. Foreign cancellation | A, Cancel the existing B row 2 POST → 404. | ID 8 rows 1 and 2 both present before and after the probe. | PASS |
-| 9. Started cancellation | A, Cancel row 4 for Event 12 POST → 302 Mine, before-start refusal. Fixed-clock Cancel row 12 for Event 19 returned the same outcome at exact start. | Both targets retained their owned row and Capacity 2. | PASS |
-| 10. Cancelled Event before start | A, Cancel row 5 for Cancelled Event 11 POST → 302 Mine, success. | Capacity 2, row 5 → no rows. Event stayed Cancelled. | PASS |
-| 11. Draft deletion guard | Organizer, DeleteConfirmed 10 POST → 302 Manage, current-registration refusal. | Draft 10 and its anomalous row 6 remained. | PASS |
-| 12. Published Capacity floor | Organizer, Edit 8 POST with Capacity 1 → 200 Edit. Field error showed count 2 and retained attempted 1. | Capacity 2 and rows 2 and 7 unchanged. | PASS |
-| 13. Valid Capacity update | Organizer, Edit 8 POST with Capacity 3 → 302 Manage, updated feedback. | Capacity 2 → 3, rows 2 and 7 unchanged. All other Event fields matched. | PASS |
-| 14. Competing final seat | A and B concurrently POST Register 14. Both redirected 302 Details. A confirmed, B received Full. | Capacity 1, zero rows → one, row 8 owned by A. | PASS |
-| 15. Register versus Edit | B’s Register 15 returned 302 Details and confirmation. Organizer’s concurrent Edit to Capacity 1 returned 200 and the floor error. | Capacity stayed 2. A’s row 9 joined by B’s row 10, count 1 → 2. | PASS |
-| 16. Public and lifecycle regressions | Filtered catalog GETs at 10/25/50 returned 200, invalid size returned 400, and Cancelled Details returned 200. Organizer Create/Publish/Cancel/Delete and Logout POSTs redirected, and subsequent protected access challenged. | Event 17 moved Draft → Published → Cancelled. Empty Draft 18 was removed. | PASS |
-| 17. Accessible and keyboard UI | Edge Tab plus Enter/Space activated Login link, Register, My Registrations and Cancel. Details/Mine fit at 375 and 1280 px and showed named native POST controls and visible status feedback. | Event 9 Capacity 2; keyboard-created row 13 was removed by keyboard cancellation. | PASS |
+| Scenario                             | Actor, actual HTTP response and feedback                                                                                                                                                                                       | Before → after SQL evidence                                                       | Result |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------ |
+| 1. Valid enrollment and availability | A, Register 8 POST → 302 Details, then 200 with confirmation and already-registered state.                                                                                                                                     | Capacity 2, 0 → 1 (row 1). Remaining 1.                                           | PASS   |
+| 2. Duplicate enrollment              | A, Register 8 POST → 302 Details, duplicate alert.                                                                                                                                                                             | Row 1 retained, count 1 → 1. Unique pair verified.                                | PASS   |
+| 3. Full Event                        | B registered successfully. C’s Register 8 POST → 302 Details, Full alert.                                                                                                                                                      | Capacity 2, rows 1 → 1 and 2, then unchanged at count 2.                          | PASS   |
+| 4. Ineligible Event                  | A, Register POSTs for Draft 10, Cancelled 11 and started 12 → 302 Events, unavailable alert. Draft Details 404. Fixed-clock Register 19 at exact start also returned 302 Events with the alert.                                | Capacity 2 and count 0 → 0 for each probe.                                        | PASS   |
+| 5. Anonymous or tokenless POST       | Register 9 POST returned 302 Login for anonymous, 400 for signed-in A without a token.                                                                                                                                         | Capacity 2 and count 0 → 0.                                                       | PASS   |
+| 6. Mine scope                        | A and B each got Mine 200 with only their own rows. A’s separate Event 13 was absent from B’s page.                                                                                                                            | ID 8 rows 1 (A), 2 (B) remained. ID 13 row 3 belonged to A.                       | PASS   |
+| 7. Own cancellation before start     | A, Cancel row 1 POST → 302 Mine, success. Details 8 current count decreased.                                                                                                                                                   | ID 8 rows 1 and 2 → row 2. Capacity stayed 2.                                     | PASS   |
+| 8. Foreign cancellation              | A, Cancel the existing B row 2 POST → 404.                                                                                                                                                                                     | ID 8 rows 1 and 2 both present before and after the probe.                        | PASS   |
+| 9. Started cancellation              | A, Cancel row 4 for Event 12 POST → 302 Mine, before-start refusal. Fixed-clock Cancel row 12 for Event 19 returned the same outcome at exact start.                                                                           | Both targets retained their owned row and Capacity 2.                             | PASS   |
+| 10. Cancelled Event before start     | A, Cancel row 5 for Cancelled Event 11 POST → 302 Mine, success.                                                                                                                                                               | Capacity 2, row 5 → no rows. Event stayed Cancelled.                              | PASS   |
+| 11. Draft deletion guard             | Organizer, DeleteConfirmed 10 POST → 302 Manage, current-registration refusal.                                                                                                                                                 | Draft 10 and its anomalous row 6 remained.                                        | PASS   |
+| 12. Published Capacity floor         | Organizer, Edit 8 POST with Capacity 1 → 200 Edit. Field error showed count 2 and retained attempted 1.                                                                                                                        | Capacity 2 and rows 2 and 7 unchanged.                                            | PASS   |
+| 13. Valid Capacity update            | Organizer, Edit 8 POST with Capacity 3 → 302 Manage, updated feedback.                                                                                                                                                         | Capacity 2 → 3, rows 2 and 7 unchanged. All other Event fields matched.           | PASS   |
+| 14. Competing final seat             | A and B concurrently POST Register 14. Both redirected 302 Details. A confirmed, B received Full.                                                                                                                              | Capacity 1, zero rows → one, row 8 owned by A.                                    | PASS   |
+| 15. Register versus Edit             | B’s Register 15 returned 302 Details and confirmation. Organizer’s concurrent Edit to Capacity 1 returned 200 and the floor error.                                                                                             | Capacity stayed 2. A’s row 9 joined by B’s row 10, count 1 → 2.                   | PASS   |
+| 16. Public and lifecycle regressions | Filtered catalog GETs at 10/25/50 returned 200, invalid size returned 400, and Cancelled Details returned 200. Organizer Create/Publish/Cancel/Delete and Logout POSTs redirected, and subsequent protected access challenged. | Event 17 moved Draft → Published → Cancelled. Empty Draft 18 was removed.         | PASS   |
+| 17. Accessible and keyboard UI       | Edge Tab plus Enter/Space activated Login link, Register, My Registrations and Cancel. Details/Mine fit at 375 and 1280 px and showed named native POST controls and visible status feedback.                                  | Event 9 Capacity 2; keyboard-created row 13 was removed by keyboard cancellation. | PASS   |
 
 ### SQL Server Lock Coordination
 
@@ -567,13 +567,296 @@ The final original snapshot matched the pre-upgrade records, with seven inherite
 
 **Environment:** Windows Release, SQL Server LocalDB, and Edge 158.0.4370.45. The existing HTTPS launch profile ran with a process-local port override to 7288 because a default port was occupied. Browser mutations used a disposable Development database.
 
-| Check | Observed result | Status |
-| --- | --- | --- |
-| 1. Release build | `dotnet build .\CampusEvents.slnx --no-restore -c Release` succeeded in 8.73 seconds with 0 warnings and 0 errors. | PASS |
-| 2. Cumulative tests | Release `dotnet test` with `--no-build --no-restore --logger "console;verbosity=normal"` passed all 69 cases, with 0 failed and 0 skipped. Runner duration was 4.7264 minutes. | PASS |
-| 3. Authenticated Participant Area | `GET /Participant` returned 200. The page displayed “You are authenticated and can use Participant registration features.” Browse Events and My Registrations were visible. | PASS |
-| 4. Browse Events link | Clicking Browse Events in Edge sent `GET /Events`, returned 200, and displayed Upcoming Campus Events with Event cards. | PASS |
-| 5. My Registrations link | Clicking My Registrations in Edge sent `GET /Registrations/Mine`, returned 200, and showed the synthetic Participant's Library Research Night Registration. SQL confirmed one owned Registration for Event 1. | PASS |
-| 6. Anonymous protection | Anonymous `GET /Participant` returned 302 to `/Account/Login?ReturnUrl=%2FParticipant`. The Login page returned 200 and displayed the sign-in form. | PASS |
+| Check                             | Observed result                                                                                                                                                                                               | Status |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1. Release build                  | `dotnet build .\CampusEvents.slnx --no-restore -c Release` succeeded in 8.73 seconds with 0 warnings and 0 errors.                                                                                            | PASS   |
+| 2. Cumulative tests               | Release `dotnet test` with `--no-build --no-restore --logger "console;verbosity=normal"` passed all 69 cases, with 0 failed and 0 skipped. Runner duration was 4.7264 minutes.                                | PASS   |
+| 3. Authenticated Participant Area | `GET /Participant` returned 200. The page displayed “You are authenticated and can use Participant registration features.” Browse Events and My Registrations were visible.                                   | PASS   |
+| 4. Browse Events link             | Clicking Browse Events in Edge sent `GET /Events`, returned 200, and displayed Upcoming Campus Events with Event cards.                                                                                       | PASS   |
+| 5. My Registrations link          | Clicking My Registrations in Edge sent `GET /Registrations/Mine`, returned 200, and showed the synthetic Participant's Library Research Night Registration. SQL confirmed one owned Registration for Event 1. | PASS   |
+| 6. Anonymous protection           | Anonymous `GET /Participant` returned 302 to `/Account/Login?ReturnUrl=%2FParticipant`. The Login page returned 200 and displayed the sign-in form.                                                           | PASS   |
 
 **Cleanup:** Stopped the supplemental HTTPS host and removed the disposable databases, synthetic data, Edge profiles, logs and temporary script. LocalDB reported zero supplemental and zero fixture-owned databases. The original `CampusEventsDb` snapshot matched before and after, including seven inherited Events and zero Registrations.
+
+---
+
+## Lesson 08 — Organizer Oversight and Administrator Workflows
+
+**Lesson revision:** 2026.11.09.1
+
+### Requirements Traceability
+
+| Requirement / Reference                  | Implementation / Artifact                                                                                                              | Verification / Evidence                                                                                                                                        | Status                    | Notes                                                                                                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UC-006`, `FR-REG-009`, `FR-REG-010`     | `OrganizerRegistrationViewModel`, authorized `EventsController.Registrations` action, read-only Registration view and management links | Owned Event HTTP 200, foreign Event HTTP 404, dual-role HTTP 200, persisted participant and availability comparison                                            | VERIFIED FOR LESSON SLICE | Includes the explicit Organizer+Administrator cross-owner Registration read exception. Administrator-only accounts cannot access the Organizer Registration endpoint. |
+| `FR-ADM-001`, `BR-AUT-003`, `BR-AUT-004` | Administrator-protected `AdminController`, `AdminUsersController` and `AdminCategoriesController`                                      | Authenticated HTTP role tests and manual anonymous/non-Administrator route requests                                                                            | VERIFIED FOR LESSON SLICE | Server-side authorization verified independently of navigation visibility.                                                                                            |
+| `FR-ADM-002`, `UC-007`                   | Existing-user Organizer membership listing and Identity-backed grant/remove commands                                                   | Membership changes, fresh-session authorization, duplicate commands, unknown-user refusals and preserved Event ownership                                       | VERIFIED FOR LESSON SLICE | Only Organizer membership changes. Existing authentication cookies may retain previously issued claims until refreshed.                                               |
+| `FR-ADM-003`, `UC-008`                   | `AdminEventsViewModel`, application-wide Event query, bounded pagination and Administrator Event oversight view                        | Empty and 1/10/11/57-Event datasets, all owners/statuses, 10/25/50 page sizes, stable ordering, invalid-size HTTP 400, normalized page boundaries              | VERIFIED FOR LESSON SLICE | Public and Organizer query scopes remain unchanged. Paging follows the Lesson 08 contract; CR-005 remains proposed.                                                   |
+| `FR-ADM-004`, `FR-EVT-010`, `UC-008`     | Administrator-only cancellation POST using `TimeProvider`, persisted-state eligibility checks and retained navigation state            | Cross-owner Published cancellation, unchanged ownership and Registration rows, ineligible-state refusals, fixed-clock exact-start case, missing-token HTTP 400 | VERIFIED FOR LESSON SLICE | Cancellation preserves the Event record and owner. Concurrent Administrator cancellation versus Event Edit remains deferred to Lesson 09.                             |
+| `FR-ADM-005`, `FR-ADM-006`, `BR-CAT-001` | Category input model, Create/Edit forms, collated duplicate pre-check, explicit column collation and unique index migration            | Valid Create/Edit, case-variant conflicts, retained attempted input, unchanged-name Edit, preserved Category ID and Event association, direct SQL error 2601   | VERIFIED FOR LESSON SLICE | Case-insensitive uniqueness enforced by `IX_Categories_Name`. Migration inspected and applied to the Development database.                                            |
+| `FR-ADM-007`, `BR-CAT-002`               | Category confirmation model, read-only Delete GET, guarded DeleteConfirmed POST and restrictive Event→Category foreign key             | Referenced Category refusal, unchanged Event and Category records, successful unused Category deletion and direct SQL error 547                                | VERIFIED FOR LESSON SLICE | SQL Server foreign key remains the final relational integrity backstop.                                                                                               |
+| `FR-ACC-006`, `AC-006`, `AC-007`         | Retained Participant and Organizer protection; new Administrator authorization and role-aware navigation                               | Authenticated HTTP role and ownership matrix, inherited regression tests and Edge navigation verification                                                      | PARTIAL                   | Lesson 08 verification passed. Broader project-wide acceptance remains open.                                                                                          |
+| `AC-005`, `AC-009`, `AC-010`             | Database constraints, controlled business-rule refusals and cumulative relational/authenticated HTTP tests                             | 90 automated cases passed, database integrity verification, twelve prescribed manual scenarios and supplemental checks                                         | PARTIAL                   | Lesson 08 verification passed. Final project-wide acceptance and stabilization remain open.                                                                           |
+
+### Verification Context
+
+- Verification date: December 4, 2026.
+- Branch: `lesson-08`.
+- Accepted inherited baseline: `0f9ce0022ee819579505b4cb839ee67f85c9e3d9` — Lesson 07: Complete Participant Area and RTM Evidence.
+- Environment: Windows, .NET SDK 10.0.400, EF Core 10.0.13, SQL Server LocalDB and Microsoft Edge 158.0.4370.45.
+- Final build configuration: Release.
+- Original Development database: `CampusEventsDb` on `(localdb)\MSSQLLocalDB`.
+- Automated verification used the inherited isolated, migrated SQL Server fixture and authenticated MVC HTTP host.
+- Browser verification used synthetic accounts and records in disposable Development databases over HTTPS.
+- The inherited fixed-clock convention was retained for deterministic time-boundary verification.
+- The original Development database was not mutated during Codex verification.
+
+### Implementation Inspection and Corrections
+
+The application implementation was inspected against the professor's complete Lesson 08 Design and Coding instructions. All 25 required application file paths were accounted for.
+
+The following implementation corrections were completed before final verification:
+
+- Moved the View Registrations link in `Views/Events/Manage.cshtml` ahead of the status-specific branches so it appears for owned Draft, Published and Cancelled Events.
+- Corrected the locations of the four Category views to `Views/AdminCategories/`.
+- Removed an unmatched closing brace from `Views/Shared/_Layout.cshtml`.
+
+The corrected implementation retains the inherited Event lifecycle, owner-scoped Organizer mutations, Participant cancellation, Registration service, SQL Server registration coordination and guarded Capacity Edit behavior.
+
+No optional exercises or Lesson 09 implementation changes were introduced.
+
+### Category Migration Verification
+
+Migration: `20261205014300_EnforceCategoryNameUniqueness`.
+
+The migration was generated, inspected and applied manually before the independent verification session.
+
+| Migration verification                 | Observed result                                                                            | Status |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ | ------ |
+| Duplicate-name preflight               | Zero conflicting names after trimming and case-insensitive comparison                      | PASS   |
+| Name-length preflight                  | Zero names exceeding 100 UTF-16 code units                                                 | PASS   |
+| Generated migration                    | `Up()` changes Category Name and creates the unique index; `Down()` reverses these changes | PASS   |
+| Model snapshot                         | Category name length, collation and unique index changes only                              | PASS   |
+| Development database update            | Migration applied successfully using EF Core 10.0.13                                       | PASS   |
+| Category Name type                     | Non-null `nvarchar(100)`; maximum length 200 bytes                                         | PASS   |
+| Category Name collation                | `SQL_Latin1_General_CP1_CI_AS`                                                             | PASS   |
+| Category unique index                  | Enabled `IX_Categories_Name`, keyed on Name                                                | PASS   |
+| Event→Category relationship            | Enabled, trusted restrictive foreign key; SQL Server `NO_ACTION`                           | PASS   |
+| Inherited Event constraints            | Both Event check constraints retained                                                      | PASS   |
+| Registration relationships and indexes | Both foreign keys and Registration indexes retained                                        | PASS   |
+| Identity schema                        | Retained                                                                                   | PASS   |
+| Existing Event relationships           | All seven inherited Event IDs and Category associations preserved                          | PASS   |
+| Post-migration build                   | Successful in 2.6 seconds                                                                  | PASS   |
+
+During independent verification, the generated migration, Designer and model snapshot were inspected. All four migrations were applied to fresh disposable SQL Server databases. The two preflight queries were repeated against the already-migrated original database and returned zero conflicting rows.
+
+Direct relational integrity probes used disposable verification data:
+
+- A case-variant duplicate Category insert was rejected with SQL Server error **2601**, identifying `IX_Categories_Name`.
+- Deletion of an Event-referenced Category was rejected with SQL Server error **547**, identifying `FK_Events_Categories_CategoryId`.
+
+The referenced Category and Event records remained intact.
+
+### Design and Coding Checkpoints
+
+The following checkpoints were verified retrospectively against the completed Lesson 08 application. Intermediate implementation states are not represented as separately executed verification sessions.
+
+| Checkpoint                                    | Observed evidence                                                                                                        | Status |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1. Organizer Registration projection          | Persisted participant data, configured capacity, current count and remaining capacity agreed with SQL and public Details | PASS   |
+| 2. Owned Event management links               | View Registrations available for owned Draft, Published and Cancelled Events                                             | PASS   |
+| 3. Ordinary Organizer ownership boundary      | Foreign Event Registration request returned HTTP 404 without participant disclosure                                      | PASS   |
+| 4. Dual-role exception                        | Organizer+Administrator could access a foreign Event Registration page and return to Administrator oversight             | PASS   |
+| 5. Administrator oversight scope              | Mixed-owner and mixed-status Events displayed across bounded pages                                                       | PASS   |
+| 6. Administrator pagination                   | 10/25/50 page sizes, stable ordering, correct ranges, normalized page input and invalid-size refusal                     | PASS   |
+| 7. Administrator cancellation                 | Eligible cross-owner cancellation succeeded; ineligible requests were refused without unintended changes                 | PASS   |
+| 8. Administrator role protection              | Anonymous and non-Administrator requests received the expected authorization outcomes                                    | PASS   |
+| 9. Organizer membership commands              | Grant and removal succeeded for an existing account                                                                      | PASS   |
+| 10. Fresh-session authorization               | Organizer access changed after reauthentication; Event ownership persisted                                               | PASS   |
+| 11. Duplicate and unknown membership commands | Controlled duplicate-operation feedback and HTTP 404 for unknown IDs                                                     | PASS   |
+| 12. Category migration and integrity          | Reviewed migration, applied schema and direct SQL uniqueness/FK probes passed                                            | PASS   |
+| 13. Category list and Create                  | Empty list and valid Category creation verified                                                                          | PASS   |
+| 14. Duplicate Category Create                 | Case-variant conflict returned the form with field error and attempted input                                             | PASS   |
+| 15. Category Edit                             | Cross-record duplicate rejected; unchanged-name and valid rename accepted                                                | PASS   |
+| 16. Category deletion                         | Confirmation GET was non-mutating; referenced deletion refused; unused deletion succeeded                                | PASS   |
+| 17. Administrator dashboard                   | All three management destinations rendered successfully                                                                  | PASS   |
+| 18. Role-aware navigation                     | Independent Organizer, Administrator and dual-role navigation behaved as prescribed                                      | PASS   |
+| 19. Accessibility spot check                  | Edge keyboard navigation, visible focus, labels, feedback and narrow-viewport layout verified                            | PASS   |
+| 20. Privacy notice                            | Updated notice matched the observed endpoint authorization behavior                                                      | PASS   |
+
+**Checkpoint result:** 20/20 passed.
+
+### Automated Verification
+
+Commands:
+
+```cmd
+dotnet restore .\CampusEvents.slnx
+dotnet build .\CampusEvents.slnx --no-restore -c Release
+dotnet test .\tests\CampusEvents.Tests\CampusEvents.Tests.csproj --no-build --no-restore -c Release --list-tests
+dotnet test .\tests\CampusEvents.Tests\CampusEvents.Tests.csproj --no-build --no-restore -c Release --logger "console;verbosity=normal"
+```
+
+An interim Debug verification run preceded the Razor corrections. A remaining test host locked the Debug output during the subsequent rebuild. Release configuration was used consistently for final verification of the corrected implementation.
+
+| Execution result          | Observed value |
+| ------------------------- | -------------- |
+| Restore                   | Successful     |
+| Final Release build       | Successful     |
+| Build duration            | 6.51 seconds   |
+| Build warnings            | 0              |
+| Build errors              | 0              |
+| Inherited automated cases | 69             |
+| New Lesson 08 cases       | 21             |
+| Total discovered cases    | 90             |
+| Total executed cases      | 90             |
+| Passed                    | 90             |
+| Failed                    | 0              |
+| Skipped                   | 0              |
+| Test execution duration   | 6.3227 minutes |
+
+The required tests were added to the inherited `tests/CampusEvents.Tests/OrganizerEventHttpTests.cs` class using the established SQL Server fixture, fixed clock, Identity accounts and authenticated HTTP test infrastructure.
+
+| New test method                                                       | Executed cases | Result   |
+| --------------------------------------------------------------------- | -------------: | -------- |
+| `OrganizerOversight_OwnerForeignAndDualRoleScopesAreEnforced`         |              1 | PASS     |
+| `AdminRoutes_RequireAdministrator`                                    |              4 | PASS     |
+| `AdminCancel_FuturePublishedOtherOwnersEvent_RetainsOrganizerId`      |              1 | PASS     |
+| `AdminCancel_MissingAntiforgeryTokenIsRejected`                       |              1 | PASS     |
+| `AdminCancel_RejectsInvalidStateAndTime`                              |              4 | PASS     |
+| `OrganizerRole_GrantAndRemoveChangeMembershipOnly`                    |              1 | PASS     |
+| `Categories_CaseVariantNamesConflict`                                 |              1 | PASS     |
+| `CategoryDatabase_UniqueIndexRejectsCaseVariants`                     |              1 | PASS     |
+| `CategoryDelete_ReferencedRefusedAndUnusedSucceeds`                   |              1 | PASS     |
+| `RegistrationLinks_ReflectIndependentRolesAndOwnerScope`              |              1 | PASS     |
+| `AdminEvents_EmptyAndFirstPageBoundaries_AreExplicit`                 |              4 | PASS     |
+| `AdminEvents_PaginatesAcrossAllOwnersAndStatuses_WithStablePageState` |              1 | PASS     |
+| **Total new cases**                                                   |         **21** | **PASS** |
+
+The original automated inventory contributes fifteen cases. The updated Lesson 08 regression inventory additionally requires six navigation and pagination cases.
+
+The supplied test code blocks matched the added source after whitespace normalization. Complete source implementations for the three supplemental test methods were unavailable in the supplied materials; those methods were implemented from the professor's expressly documented acceptance contracts using the inherited authenticated HTTP infrastructure.
+
+All 69 inherited cases were retained.
+
+| Test class               | Executed cases | Passed |
+| ------------------------ | -------------: | -----: |
+| AuthenticationHttpTests  |              8 |      8 |
+| EventsControllerTests    |             15 |     15 |
+| EventsHttpTests          |              3 |      3 |
+| OrganizerEventHttpTests  |             61 |     61 |
+| RegistrationServiceTests |              3 |      3 |
+| **Total**                |         **90** | **90** |
+
+### Manual Verification
+
+Verification used independent authenticated sessions representing Organizer A, Organizer B, Administrator-only, ordinary Participant, Organizer+Administrator and anonymous access.
+
+Event, Category and Registration IDs in the following evidence identify disposable verification records, not the original Development data.
+
+| Scenario                          | Observed request and response                                                                                                                                                                                                                                                          | Persisted-state evidence                                                                                          | Result |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| 1. Owned Registration view        | Organizer A, `GET /Events/Registrations/6` → 200. Two participant records displayed, Capacity 4, current count 2 and remaining capacity 2. Public Details displayed matching counts without participant identities.                                                                    | Registration rows 1 and 2 unchanged.                                                                              | PASS   |
+| 2. Forged ownership               | Organizer A, `GET /Events/Registrations/7` → 404. No private participant information displayed.                                                                                                                                                                                        | Foreign Event Registration rows unchanged.                                                                        | PASS   |
+| 3. Dual-role exception            | Organizer+Administrator accessed the foreign Registration page → 200 and could return to Administrator oversight. Ordinary Organizer access remained denied.                                                                                                                           | Read-only participant projection; no mutation.                                                                    | PASS   |
+| 4. Protected Administrator routes | Anonymous requests to `/Admin`, `/Admin/Events`, `/AdminUsers` and `/AdminCategories` → 302 Login. Participant-only and Organizer-only requests → 302 Access Denied. Administrator requests → 200. Administrator-only Registration endpoint request redirected to Access Denied → 403. | Protected Administrator and participant information remained restricted according to the requested workflow.      | PASS   |
+| 5. Cross-owner cancellation       | Administrator, `POST /Admin/CancelEvent/7` → 302 with success feedback. Public Details returned 200 afterward and public search excluded the Cancelled Event.                                                                                                                          | Only Published → Cancelled changed. Owner, Category, remaining Event fields and both Registration rows persisted. | PASS   |
+| 6. Ineligible cancellation        | Draft Event 8, Cancelled Event 9 and past Published Event 10 → 302 with controlled refusal. Missing Event ID → 404. Exact-start refusal verified through the prescribed fixed-clock HTTP test.                                                                                         | Ineligible Event rows unchanged. Exact-start test confirmed unchanged status and owner.                           | PASS   |
+| 7. Anti-forgery rejection         | Administrator, tokenless `POST /Admin/CancelEvent/11` → 400.                                                                                                                                                                                                                           | Complete Event row unchanged.                                                                                     | PASS   |
+| 8. Organizer grant and removal    | Authorized grant/remove POSTs → 302 with success feedback. Duplicate operations produced controlled feedback; unknown IDs → 404. Fresh session reached Manage after grant and received Access Denied after removal.                                                                    | Event 12, target account identity and Administrator memberships persisted.                                        | PASS   |
+| 9. Category uniqueness            | Valid Create/Edit → 302. Case-variant `technology` and conflicting `ARTS` → 200 with field errors and retained attempted input. Unchanged-name Edit succeeded.                                                                                                                         | Valid rename retained Category 6 and its association with Event 13. SQL uniqueness probe returned 2601.           | PASS   |
+| 10. Category deletion             | Confirmation GETs → 200 without deletion. Referenced Category POST → 302 with in-use feedback. Unused Category deleted through valid POST.                                                                                                                                             | Referenced Category and Event retained. Direct SQL deletion refused with 547. Unused Category 5 removed.          | PASS   |
+| 11. Inherited regressions         | Public search/filtering, 10/25/50 paging, retained criteria, Cancelled Details, Participant Register/Mine/Cancel, anti-forgery Logout and Organizer Edit/Publish/Cancel/Delete verified.                                                                                               | SQL confirmed the expected Registration and Event lifecycle changes.                                              | PASS   |
+| 12. Accessibility spot check      | Edge at 375 and 1280 px. Tab/Shift+Tab, visible focus, labeled Name field, keyboard activation of confirmation POST, success and validation feedback, and no horizontal overflow observed. Project-owned `site.css` loaded.                                                            | Verification used disposable records; no original Development data mutation.                                      | PASS   |
+
+**Manual scenario result:** 12/12 passed, including the exact-start boundary supported by fixed-clock authenticated HTTP evidence rather than a separate live-clock browser experiment.
+
+### Supplemental Administrator Pagination Verification
+
+| Verification                                      | Observed result                                                                        | Status |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- | ------ |
+| Empty, one, exact-full and one-over-full datasets | Correct pagination behavior for 0, 1, 10 and 11 Events                                 | PASS   |
+| Application-wide oversight                        | 57 mixed-owner and mixed-status Events                                                 | PASS   |
+| Stable ordering                                   | Identical Event start times resolved by Event ID order                                 | PASS   |
+| Allowed page sizes                                | Correct bounded results and displayed ranges for 10, 25 and 50                         | PASS   |
+| Pagination controls                               | First, Previous, Next and Last appeared where applicable                               | PASS   |
+| Explicit invalid page size                        | HTTP 400                                                                               | PASS   |
+| Malformed and nonpositive page inputs             | Normalized to the appropriate first page                                               | PASS   |
+| Above-range page input                            | Normalized to the last available page                                                  | PASS   |
+| Selected-page cancellation                        | Event 31 cancelled from page 2 at page size 25; HTTP 302 retained `page=2&pageSize=25` | PASS   |
+| Persisted cancellation state                      | Only the Event status changed                                                          | PASS   |
+
+### Supplemental Role Navigation and Privacy Verification
+
+| Verification                                   | Observed result                                                                                                       | Status |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------ |
+| Administrator-only oversight                   | Event cards displayed without View Registrations links                                                                | PASS   |
+| Administrator-only direct Registration request | Authorization refusal                                                                                                 | PASS   |
+| Dual-role oversight                            | View Registrations link and authorized foreign Registration destination available                                     | PASS   |
+| Dual-role return navigation                    | Return link to Administrator Event Oversight available                                                                | PASS   |
+| Organizer-only owned navigation                | Registration links and destinations available for owned Draft, Published and Cancelled Events                         | PASS   |
+| Organizer-only foreign request                 | HTTP 404 without participant information disclosure                                                                   | PASS   |
+| Privacy notice                                 | `GET /Home/Privacy` → 200; displayed notice matched the observed account, Registration and role-based access behavior | PASS   |
+
+The Privacy notice distinguishes Organizer-owned participant visibility, the explicit dual-role foreign-owner read exception and Administrator-only exclusion from that Registration endpoint. It describes the classroom application's access behavior rather than claiming an institutional retention or legal privacy policy.
+
+### Final Checkpoint
+
+The completed Lesson 08 solution provides:
+
+- Protected Organizer Registration oversight with the explicit dual-role read exception.
+- Read-only participant information, persisted current counts and derived remaining capacity.
+- Registration management links across owned Event statuses.
+- Administrator dashboard and bounded application-wide Event oversight.
+- Guarded cross-owner cancellation using the inherited clock.
+- Existing-user Organizer membership management through Identity.
+- Category Create, Edit and Delete workflows with constrained input.
+- Case-insensitive Category uniqueness and restrictive Event relationships.
+- Reviewed and applied Category migration.
+- Role-aware navigation, management styling and updated Privacy notice.
+- Additional relational and authenticated HTTP regression coverage.
+
+The final application built successfully, ran over HTTPS during verification, passed all 90 automated cases and satisfied the twelve prescribed manual scenarios together with the supplemental checks.
+
+**Final checkpoint: PASS for the Lesson 08 slice.**
+
+### Verification Notes and Deferred Boundaries
+
+- The concurrent Participant Registration cancellation versus Organizer Edit of the Event start time remains outside the proven Lesson 08 concurrency guarantees and is deferred to Lesson 09.
+- Administrator cancellation versus concurrent Event Edit is not yet coordinated through the Event-row locking protocol. This stronger cross-workflow consistency guarantee remains deferred to Lesson 09.
+- Organizer membership changes were verified using fresh authenticated sessions. Immediate refresh or revocation of all existing authentication cookies was not established.
+- The supplied Administrator role-management implementation permits an Administrator to grant Organizer membership to an existing account, including the Administrator's own account. The current-request authorization boundary therefore does not establish independently enforced separation of duties.
+- The dual-role Registration read exception was not extended to foreign-owner Organizer mutations.
+- The accessibility observations are a browser and keyboard spot check, not formal accessibility compliance certification.
+- Final production security, performance, browser compatibility, deployment and project-wide acceptance evidence remain open for subsequent lessons.
+- Optional exercises were not implemented. No Lesson 09 hardening changes were introduced.
+
+### Database Verification and Cleanup
+
+The original Development database was inspected before and after independent verification.
+
+The original before-and-after data digests matched, including Events, Categories, users, roles, memberships, Registrations and migration history.
+
+All seven inherited Events retained their values, `seed-organizer-001` ownership and Category associations:
+
+| Event ID | Event title                     | Category ID |
+| -------- | ------------------------------- | ----------: |
+| 1        | Library Research Night          |           1 |
+| 2        | Career Networking Lunch         |           3 |
+| 3        | Welcome Mixer Planning Draft    |           2 |
+| 4        | Outdoor Movie Night             |           2 |
+| 5        | Alumni Panel Archive            |           3 |
+| 6        | Lesson 05 Verification Workshop |           1 |
+| 7        | Campus Robotics Forum           |           1 |
+
+The four expected migrations remained applied. The Category uniqueness index, inherited Event constraints, restrictive relationships and Registration integrity rules remained intact.
+
+Verification application processes, disposable databases, temporary browser profiles, synthetic verification data, scripts and logs were removed.
+
+| Final cleanup verification               | Observed result |
+| ---------------------------------------- | --------------- |
+| Fixture-owned test databases remaining   | 0               |
+| Disposable Lesson 08 databases remaining | 0               |
+| Open verification write transactions     | 0               |
+| Original Development records preserved   | PASS            |
+| Git whitespace check                     | PASS            |

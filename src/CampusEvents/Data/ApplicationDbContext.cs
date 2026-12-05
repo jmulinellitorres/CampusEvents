@@ -6,6 +6,8 @@ namespace CampusEvents.Data;
 
 public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
+	public const string CategoryNameCollation = "SQL_Latin1_General_CP1_CI_AS";
+
 	public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
 	{
 	}
@@ -13,6 +15,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 	public DbSet<Category> Categories => Set<Category>();
 
 	public DbSet<Event> Events => Set<Event>();
+
 	public DbSet<Registration> Registrations => Set<Registration>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -26,7 +29,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
 		modelBuilder.Entity<Category>(entity =>
 		{
-			entity.Property(category => category.Name).IsRequired();
+			entity.Property(category => category.Name)
+							.IsRequired()
+							.HasMaxLength(100)
+							.UseCollation(CategoryNameCollation);
+
+			entity.HasIndex(category => category.Name).IsUnique();
 		});
 
 		modelBuilder.Entity<Event>(entity =>
@@ -36,33 +44,42 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 			entity.Property(eventItem => eventItem.Location).IsRequired();
 
 			entity.HasOne(eventItem => eventItem.Category)
-				.WithMany(category => category.Events)
-				.HasForeignKey(eventItem => eventItem.CategoryId)
-				.OnDelete(DeleteBehavior.Restrict);
+							.WithMany(category => category.Events)
+							.HasForeignKey(eventItem => eventItem.CategoryId)
+							.OnDelete(DeleteBehavior.Restrict);
 
 			entity.HasOne(eventItem => eventItem.Organizer)
-				.WithMany(user => user.OrganizedEvents)
-				.HasForeignKey(eventItem => eventItem.OrganizerId)
-				.OnDelete(DeleteBehavior.Restrict);
+							.WithMany(user => user.OrganizedEvents)
+							.HasForeignKey(eventItem => eventItem.OrganizerId)
+							.OnDelete(DeleteBehavior.Restrict);
 
 			entity.ToTable("Events", table =>
-			{
-				table.HasCheckConstraint("CK_Events_StartBeforeEnd", "[StartDateTime] < [EndDateTime]");
+					{
+					table.HasCheckConstraint("CK_Events_StartBeforeEnd", "[StartDateTime] < [EndDateTime]");
 
-				table.HasCheckConstraint("CK_Events_CapacityPositive", "[Capacity] > 0");
-			});
+					table.HasCheckConstraint("CK_Events_CapacityPositive", "[Capacity] > 0");
+				});
 		});
 
 		modelBuilder.Entity<Registration>(entity =>
 		{
-			entity.HasOne(registration => registration.User).WithMany(user => user.Registrations)
-				.HasForeignKey(registration => registration.UserId).OnDelete(DeleteBehavior.Restrict);
+			entity.HasOne(registration => registration.User)
+							.WithMany(user => user.Registrations)
+							.HasForeignKey(registration => registration.UserId)
+							.OnDelete(DeleteBehavior.Restrict);
 
-			entity.HasOne(registration => registration.Event).WithMany(eventItem => eventItem.Registrations)
-				.HasForeignKey(registration => registration.EventId).OnDelete(DeleteBehavior.Restrict);
+			entity.HasOne(registration => registration.Event)
+							.WithMany(eventItem => eventItem.Registrations)
+							.HasForeignKey(registration => registration.EventId)
+							.OnDelete(DeleteBehavior.Restrict);
 
 			entity.HasIndex(registration => registration.EventId);
-			entity.HasIndex(registration => new { registration.UserId, registration.EventId }).IsUnique();
+
+			entity.HasIndex(registration => new
+			{
+				registration.UserId,
+				registration.EventId
+			}).IsUnique();
 		});
 	}
 }
