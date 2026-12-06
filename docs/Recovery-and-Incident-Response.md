@@ -319,3 +319,29 @@ are documented.
 Local outage, restore and incident evidence is recorded above and in the [RTM](../RTM.md#recovery-and-incident-verification). Production escalation contacts, recovery objectives, retention and institutional privacy decisions remain pending.
 
 Production recovery readiness is not yet verified.
+
+## Lesson 10 hosted persistence and recovery record
+
+[Production App Service](https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net) · [Successful deployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447) · [Lesson 10 handoff](Operations-SOP.md#lesson-10-hybrid-deployment-handoff)
+
+The earlier local SQL Server backup, VERIFYONLY and isolated restore remain the executed recovery evidence. This hosted verification used no live fault or restore. Production recovery authority, recovery point and retention evidence remain open.
+
+Refresh and fresh-session checks passed. The protected pre-restart baseline contained 10 fictional accounts, one Category, 14 Events and one current registration on Event 4, with redacted owners, statuses and role assignments. Snapshot SHA-256 begins `5a7da5520e84`. These fixtures were recorded after the completed deployment.
+
+Both deployment records were idle and the test writes had finished. The authorized SQL activity sign-in failed with error 18456 before active requests or transactions could be checked. No permissions or configuration were changed. Restart and post-restart Event/Registration, startup, session and Data Protection verification were **NOT EXECUTED**.
+
+For the next authorized normal restart or redeployment, require a confirmed clear deployment and write window, retain a redacted before/after comparison of a persisted Event and Registration, and record sanitized startup and session/key behavior.
+
+### Final documentation redeployment baseline
+
+Captured December 5, 2026 at 23:12:42 UTC−04:00 on the existing production deployment. The redacted fixture snapshot independently matched the earlier SHA-256 `5a7da5520e8497c6c41b8c4434629f8c27aaa83e127ff6721210c622312298bd`. It contained 10 fictional accounts, one retained Category and 14 Events. The deployment run still showed the previous successful release.
+
+| Baseline field | Observed value |
+|---|---|
+| Event 4 | `L10V-5e623 Timed Event`, owner `L10V-5e623 orga`, Published, starts December 5 at 22:26 local app time. |
+| Registration evidence | Details HTTP 200, configured capacity 2, current registrations 1, remaining capacity 1. The earlier owner roster verified the fictional Participant. This baseline records the current aggregate count. |
+| Same-session evidence | Existing Administrator session reached `/Admin` with HTTP 200. Users, Categories and Event Oversight returned 200. Identity cookie attributes Secure, HttpOnly and SameSite=Lax. No cookie value or credentials were retained as evidence. |
+
+After the final documentation deployment, use the same private browser profile to request `/Admin` **before** signing in again. Record the status and final route. If authentication is required, record that result before fresh private login and then compare Event 4, its original owner and Published status, current registration count and remaining capacity. Record the deployment revision and sanitized startup and session observations. Same-session continuity and the post-deployment data comparison are **NOT EXECUTED**.
+
+The operator later verified production migration history, effective runtime permissions, and firewall cleanup. That evidence is recorded in the [Lesson 10 SOP](Operations-SOP.md#verified-production-sql-and-firewall-evidence). The earlier write-activity preflight and post-deployment comparison statuses are unchanged.

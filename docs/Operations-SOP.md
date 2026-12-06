@@ -221,3 +221,69 @@ database authorities and live acceptance remain pending.
 
 Lesson 10 will establish the approved deployment procedure
 and record the actual promotion and verification results.
+
+## Lesson 10 hybrid deployment handoff
+
+This handoff supplements the historical Lesson 09 record.
+
+| Item | Recorded evidence |
+|---|---|
+| Target | Azure for Students, `rg-cems`, Windows App Service `cems-jmt`, Azure SQL `cemsdb`. [Exact production URL](https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net). Approved cost, exact plan record and recovery owner are open in this evidence set. |
+| Selected path | Operator-reported manual ZIP deployment followed by GitHub Actions on `main`. Authorized schema migration is separate from the restricted SQL runtime identity and application deployment. |
+| Source and local tests | Implementation `28f026d`. Deployed `87fbb88059d9ee4441c7fb3c930a6409de0a9265`. Corrected build 0 warnings / 0 errors, 115/115 local regressions and 13/13 bootstrap checks. |
+| CI/CD | [PR CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47594689188) and [main deploy](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447) passed. Windows LocalDB CI recorded 115/115. ZIP checksum, OIDC login, ZIP deployment and live HTTPS smoke all passed. Deploy completed December 5, 2026 at 22:10:44 UTC−04:00. |
+| Gate | [Intentional PR failure](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47597219288) retained test evidence and skipped Release packaging/upload. [Restored CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47598198106) passed. No deliberately failing deployment was run on main. |
+| Artifact | [Artifact 15964824148](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447/artifacts/15964824148). Independently downloaded and matched inner `cems-release.zip` SHA-256 `FC306545834AE075C58126F829A2FB6B67815EBEF11C7E59594B98C3B4C64112`. The GitHub wrapper SHA-256 was `7c5849703d10fd33d38344e0d659cbf7d2809971ac532bef2b6867d1cef57b98`. |
+| Production migration history | PASS. Operator-verified production history contains all four expected migrations, each with EF Core 10.0.13. See the detailed evidence below. |
+| Production runtime authority | PASS. Operator-verified `cems_runtime` membership is limited to `db_datareader` and `db_datawriter`. Effective permissions confirmed required DML and denied the three sampled DDL permissions. Hosted account, Category, Event, and Registration operations established positive runtime DML. |
+| Firewall cleanup | PASS. The operator removed the temporary Query Editor client rule. Azure CLI confirmed only the two App Service rules remain, and the hosted Events catalog continued working. Azure Activity Log also recorded deletion of the earlier client-IP rule on December 5 at 20:41:29 UTC−04:00. |
+| Migration failure stop | PASS in isolated LocalDB. Real uniqueness migration failed on duplicate Category data, exit 1, migration history absent, downstream local sentinel skipped. Correcting the duplicate yielded exit 0, one history row and one sentinel invocation. The database was removed. No Azure deployment was invoked. |
+| Host acceptance | Live smoke passed. See the [hosted RTM](../RTM.md#lesson-10--cloud-deployment-devops-and-midterm-delivery) for executed functional results and remaining checks. |
+| Restart | Pre-restart baseline captured and deployment idle. Write activity could not be independently confirmed because the authorized SQL activity login returned 18456. Restart and post-restart tests were NOT EXECUTED. |
+
+For the next authorized restart or redeployment, establish a clear deployment and write window, capture the redacted fixture baseline, compare a previously persisted Event and Registration afterward, and record sanitized startup/deployment logs and Data Protection/session behavior.
+
+The [final documentation redeployment baseline](Recovery-and-Incident-Response.md#final-documentation-redeployment-baseline) was captured in a privately authenticated session. Check that same session before a fresh login. The initial release-stop check and positive control used a local sentinel in place of the deployment step.
+
+### Verified production SQL and firewall evidence
+
+The production operator confirmed these rows in `cemsdb` migration history. Each row recorded EF Core version `10.0.13`.
+
+| Migration ID | EF Core |
+|---|---|
+| `20261204173508_InitialCemsCatalog` | `10.0.13` |
+| `20261204204059_AddIdentityAuthentication` | `10.0.13` |
+| `20261205002308_AddParticipantRegistrations` | `10.0.13` |
+| `20261205014300_EnforceCategoryNameUniqueness` | `10.0.13` |
+
+The operator verified that `cems_runtime` belongs to exactly `db_datareader` and `db_datawriter`. Under `EXECUTE AS USER`, `HAS_PERMS_BY_NAME` returned the following effective permission values.
+
+| Permission | Value |
+|---|---:|
+| SELECT | 1 |
+| INSERT | 1 |
+| UPDATE | 1 |
+| DELETE | 1 |
+| CREATE TABLE | 0 |
+| ALTER TABLE | 0 |
+| ALTER SCHEMA | 0 |
+
+Azure CLI confirmed that only the following firewall rules remained after temporary Query Editor access was removed. The hosted Events catalog continued working.
+
+| Rule | Address |
+|---|---|
+| `CEMS-WebApp-01` | `68.221.224.254` |
+| `CEMS-WebApp-02` | `68.221.89.1` |
+
+The earlier read-only review had observed the Query Editor client rule and received SQL login error 18456 on the separate write-activity preflight. The operator evidence closes the migration, runtime permission, and firewall checks. The earlier write-activity and post-redeployment results retain their recorded statuses.
+
+### Reproduce the hybrid release
+
+Use the tested `cems-release.zip` produced by the approved CI revision. Extract it and `cems-release.sha256` from the workflow artifact. From the directory containing the extracted ZIP, compare its SHA-256 with the recorded value before an authorized manual deployment.
+
+```powershell
+certutil -hashfile .\cems-release.zip SHA256
+az webapp deploy --subscription "Azure for Students" --resource-group rg-cems --name cems-jmt --src-path .\cems-release.zip --type zip
+```
+
+Apply reviewed migrations separately under the authorized SQL migrator. Stop the release if migration fails. The bootstrap command is `dotnet CampusEvents.dll --bootstrap-admin` from the published app directory with approved Production configuration, in an interactive terminal. Use it only for first initialization. The existing production Administrator is already initialized. Normal `main` releases use the OIDC workflow and its hosted smoke check.
