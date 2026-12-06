@@ -7,7 +7,15 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.HttpLogging;
 using System.Threading.RateLimiting;
 
-var builder = WebApplication.CreateBuilder(args);
+var bootstrapAdministrator = args.Contains(
+		"--bootstrap-admin",
+		StringComparer.Ordinal);
+
+var applicationArgs = args
+		.Where(argument => argument != "--bootstrap-admin")
+		.ToArray();
+
+var builder = WebApplication.CreateBuilder(applicationArgs);
 
 builder.Services.AddControllersWithViews();
 
@@ -69,7 +77,7 @@ builder.Services.AddRateLimiter(options =>
 					factory: _ => new FixedWindowRateLimiterOptions
 					{
 						PermitLimit = 5,
-							Window = accountWindow,
+						Window = accountWindow,
 						QueueLimit = 0,
 						AutoReplenishment = true
 					}));
@@ -108,6 +116,25 @@ builder.Services.AddHttpLogging(options =>
 });
 
 var app = builder.Build();
+
+if (bootstrapAdministrator)
+{
+	if (!app.Environment.IsProduction())
+	{
+		Console.Error.WriteLine(
+				"Administrator bootstrap requires the Production environment.");
+
+		Environment.ExitCode = 1;
+	}
+	else
+	{
+		Environment.ExitCode =
+				await AdministratorBootstrap.RunAsync(app.Services);
+	}
+
+	await app.DisposeAsync();
+	return;
+}
 
 app.UseHttpLogging();
 
