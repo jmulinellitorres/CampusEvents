@@ -335,7 +335,7 @@ dotnet test --no-build --no-restore
 
 See the [Lesson 10 RTM](RTM.md#lesson-10--cloud-deployment-devops-and-midterm-delivery) and [acceptance record](docs/Project1-Traceability.md#lesson-10-hosted-acceptance) for confirmed hosted results and open checks. Keep the live URL available through grading.
 
-The isolated migration release-stop rehearsal and the [production migration, runtime authority, and firewall checks](docs/Operations-SOP.md#verified-production-sql-and-firewall-evidence) passed. The [pre-redeployment baseline](docs/Recovery-and-Incident-Response.md#final-documentation-redeployment-baseline) is ready for comparison during the final documentation deployment. Hosted populated pager traversal, dual-role access, and representative performance remain open.
+The isolated migration release-stop rehearsal and the [production migration, runtime authority, and firewall checks](docs/Operations-SOP.md#verified-production-sql-and-firewall-evidence) passed. The [PR #5 automatic redeployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47604992322) succeeded for `64a927bc389d05265d995f6c3820e11d7916b0a8`. The [pre/post comparison](docs/Recovery-and-Incident-Response.md#pr-5-post-deployment-persistence) verified fixture persistence and existing Administrator access without a fresh sign-in. Hosted pagination, keyboard traversal, dual-role roster access, foreign mutation refusal and Administrator-only restoration passed. Reachable hosted owner-only lifecycle refusals passed. Actual application audit delivery and representative performance remain open. [Public demonstration catalog](https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net/Events?search=Campus+Discovery+Week&categoryId=3&pageSize=10) · [Audit logging diagnosis](docs/Production-Readiness.md#production-application-audit-logging-diagnosis).
 
 ## Project documentation
 
@@ -344,3 +344,7 @@ The isolated migration release-stop rehearsal and the [production migration, run
 - [Production readiness](docs/Production-Readiness.md)
 - [Deployment standard operating procedure](docs/Operations-SOP.md)
 - [Recovery and incident response](docs/Recovery-and-Incident-Response.md)
+
+### Final Lesson 10 publication audit
+
+[PR #6](https://github.com/jmulinellitorres/CampusEvents/pull/6) is the final `lesson-10` → `main` integration. [CI passed for the audited PR head](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47606788112) (`4ad62bf5bcba3ff1cd8f7e97909510654bdf71c4`). The final documentation commit will need its own required `build-test-publish` result before merge. The production audit found the catalog available over HTTPS and all 11 demonstration Events still published. [Final RTM status](RTM.md#final-lesson-10-publication-audit).

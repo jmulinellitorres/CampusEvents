@@ -342,6 +342,51 @@ Captured December 5, 2026 at 23:12:42 UTC−04:00 on the existing production dep
 | Registration evidence | Details HTTP 200, configured capacity 2, current registrations 1, remaining capacity 1. The earlier owner roster verified the fictional Participant. This baseline records the current aggregate count. |
 | Same-session evidence | Existing Administrator session reached `/Admin` with HTTP 200. Users, Categories and Event Oversight returned 200. Identity cookie attributes Secure, HttpOnly and SameSite=Lax. No cookie value or credentials were retained as evidence. |
 
-After the final documentation deployment, use the same private browser profile to request `/Admin` **before** signing in again. Record the status and final route. If authentication is required, record that result before fresh private login and then compare Event 4, its original owner and Published status, current registration count and remaining capacity. Record the deployment revision and sanitized startup and session observations. Same-session continuity and the post-deployment data comparison are **NOT EXECUTED**.
+The planned comparison used the same private browser profile to request `/Admin` **before** any fresh sign-in, then compared Event 4, its owner and Published status, current registration count and remaining capacity. This comparison was pending when the baseline was recorded. The result is documented below.
 
-The operator later verified production migration history, effective runtime permissions, and firewall cleanup. That evidence is recorded in the [Lesson 10 SOP](Operations-SOP.md#verified-production-sql-and-firewall-evidence). The earlier write-activity preflight and post-deployment comparison statuses are unchanged.
+The operator later verified production migration history, effective runtime permissions, and firewall cleanup. That evidence is recorded in the [Lesson 10 SOP](Operations-SOP.md#verified-production-sql-and-firewall-evidence). The earlier write-activity preflight remains a separate record.
+
+#### PR #5 pre-deployment session
+
+On December 5, 2026 at 23:32:16 UTC−04:00, the original private Administrator session reached `/Admin` with HTTP 200, and the redacted fixture snapshot still matched the baseline above. Because that disposable profile had a fixed cleanup deadline, the operator signed in privately to a second disposable profile before the merge. On December 5 at 23:32:38 UTC−04:00, the second profile reached `/Admin` with HTTP 200 and showed the Administrator role. Users, Categories, Event Oversight and Event 4 Details returned 200. Only the Identity cookie attributes were recorded.
+
+This second profile is the one designated for the post-deployment same-session check. Its snapshot again matched SHA-256 `5a7da5520e8497c6c41b8c4434629f8c27aaa83e127ff6721210c622312298bd`. Event 4 remained Published with the same owner, capacity 2, one current registration and one remaining place. [Documentation PR #5](https://github.com/jmulinellitorres/CampusEvents/pull/5) was still open when this baseline was captured.
+
+[PR #5 CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47603408304) passed. At 23:43:31 UTC−04:00, GitHub still showed the PR open and unmerged, so automatic redeployment and the post-deployment comparison remained pending.
+
+#### PR #5 post-deployment persistence
+
+[Automatic deployment run 47604992322](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47604992322) completed successfully for merge commit `64a927bc389d05265d995f6c3820e11d7916b0a8`. The deployment job and live HTTPS smoke step passed.
+
+The local Edge process stopped during the deployment wait. After the run passed, the original private profile was reopened without signing in or copying cookie values. At December 6, 2026, 00:00:30 UTC−04:00, `/Admin` returned HTTP 200 with the Administrator role. A second read confirmed direct access without a redirect and captured the redacted snapshot at 00:00:42.
+
+| Check | Observed after deployment | Status |
+|---|---|---|
+| Fixture data | Users, Categories, Event Oversight, and Event 4 Details returned HTTP 200. Counts were 10 fictional accounts, one Category, and 14 Events. The digest matched `5a7da5520e8497c6c41b8c4434629f8c27aaa83e127ff6721210c622312298bd`. | PASS |
+| Event 4 ownership and capacity | `L10V-5e623 Timed Event` remained Published and owned by `L10V-5e623 orga`. Capacity remained 2, with one current registration and one remaining place. | PASS |
+| Authentication continuity | The existing browser profile retained Administrator access across the deploy and local browser reopening without a fresh sign-in. Identity cookie flags remained Secure, HttpOnly, and SameSite=Lax. | PASS |
+| Key storage and startup logs | The existing ticket worked after redeployment. Direct inspection of the production key ring and sanitized App Service application startup logs was outside this check. | NOT EXECUTED |
+
+The aggregate registration count was compared through hosted Details. No production writes, manual restart, redeployment, merge, or login were performed during the deployment or post-deployment probe.
+
+#### Temporary account and access handling
+
+For the December 6 catalog follow-up, one fictional Coordinator was registered. The generated password was held in process memory for registration and login. The account received Organizer access and published the 11 demonstration Events. Its Organizer grant was removed and the Administrator user list confirmed that the account was ordinary. The controlled browser contexts were then closed. The original Administrator account retained its existing role assignments.
+
+At the earlier catalog checkpoint, no additional Administrator was provisioned. The later authorized verification used the original Administrator with a temporary Organizer grant, removed in the cleanup path. A fresh private login restored Administrator-only access. The original Administrator's existing role and credentials were preserved. This was a fresh-session check. The historical isolated results about already-issued tickets remain valid.
+
+### December 6 hosted incident-control evidence
+
+The fresh dual-role session read the foreign Event 4 roster and its one current registration. Four foreign Organizer mutations were rejected with HTTP 404, and the before and after Event details digests matched. After grant removal, the fresh Administrator-only session retained Administration access and received HTTP 403 from the roster and Organizer management.
+
+Existing Azure access verified the Windows application event log and the Data Protection directory without configuration changes. One key file was observed by directory metadata. No key contents or raw log records were retained in the evidence, and the application filesystem directory did not provide a readable audit sample. [Sanitized logging and storage inspection](Production-Readiness.md#december-6-app-service-logging-and-key-storage).
+
+The follow-up distinguished module startup diagnostics from application audit delivery. The Windows event log remains useful for startup triage. No active application filesystem logging provider was established, and ANCM stdout was disabled. After later authorization, a temporary Information-level capture produced expected hosted HTTP responses but no application files. The filesystem threshold was restored and verified at Error. During any future authorized application logging window, retain only sanitized classification, timestamp or trace correlation, and observed fields. [Application audit logging diagnosis and capture](Production-Readiness.md#production-application-audit-logging-diagnosis).
+
+The authorized fictional UC-005 fixtures were cleaned up through the application. Both temporary registrations were removed, future Event 36 was Cancelled and unused Draft 37 was deleted. Event 35 is a started Published Event with zero registrations and remains under the supported lifecycle. The temporary Organizer grant was removed and ordinary access was confirmed. The original demonstration Events were preserved. [Hosted lifecycle evidence](../RTM.md#production-application-audit-logging-and-uc-005-refusal-closeout).
+
+### Final cleanup and recovery scope
+
+Existing protected verification evidence confirmed that the original Administrator retained its role and a fresh session after temporary Organizer removal had Administrator-only access. The fictional Organizers were returned to ordinary access, and no extra Administrator was provisioned during these checks. The final audit used that prior evidence for account cleanup. No disposable verification browser profile or matching verification process was found.
+
+The final SQL firewall and logging readback confirmed cleanup. The public catalog returned HTTP 200 and all 11 graded demonstration Events, IDs 24–34. No recovery action or restart was performed for this audit. The earlier PR #5 data and ticket comparison remains the persistence evidence. [Final read-only cleanup](Operations-SOP.md#final-read-only-production-cleanup-audit).
