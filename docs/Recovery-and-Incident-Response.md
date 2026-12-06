@@ -390,3 +390,9 @@ The authorized fictional UC-005 fixtures were cleaned up through the application
 Existing protected verification evidence confirmed that the original Administrator retained its role and a fresh session after temporary Organizer removal had Administrator-only access. The fictional Organizers were returned to ordinary access, and no extra Administrator was provisioned during these checks. The final audit used that prior evidence for account cleanup. No disposable verification browser profile or matching verification process was found.
 
 The final SQL firewall and logging readback confirmed cleanup. The public catalog returned HTTP 200 and all 11 graded demonstration Events, IDs 24–34. No recovery action or restart was performed for this audit. The earlier PR #5 data and ticket comparison remains the persistence evidence. [Final read-only cleanup](Operations-SOP.md#final-read-only-production-cleanup-audit).
+
+### Final publication and recovery evidence
+
+[Final PR #6](https://github.com/jmulinellitorres/CampusEvents/pull/6) merged documentation commit `831dc02` into production merge `277035f92c0b501160fc525d7e795e0a6b474082`. [Final PR CI 47611090457](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47611090457) and [automatic deployment 47612042023](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47612042023) succeeded. The pre-correction final regression baseline was 115 passed, 0 failed, 0 skipped.
+
+The PR #5 comparison remains the observed data and same-ticket recovery evidence. The later key-directory and Windows startup-log inspection supersedes the PR #5 inspection gap within its read-only scope. Application HTTP metadata and security-event delivery remain PARTIAL. [Consolidated final acceptance](../RTM.md#consolidated-final-acceptance).
