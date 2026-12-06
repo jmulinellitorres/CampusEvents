@@ -16,6 +16,7 @@ var applicationArgs = args
 		.ToArray();
 
 var builder = WebApplication.CreateBuilder(applicationArgs);
+builder.Logging.AddAzureWebAppDiagnostics();
 
 builder.Services.AddControllersWithViews();
 

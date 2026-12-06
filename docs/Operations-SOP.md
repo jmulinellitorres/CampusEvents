@@ -212,7 +212,7 @@ and require separate SHA-256 digests.
 
 ## 8. Go/no-go decision
 
-Current decision: NO-GO FOR PRODUCTION PROMOTION.
+Lesson 09 checkpoint decision: NO-GO FOR PRODUCTION PROMOTION. The later Lesson 10 publication supersedes this decision for the deployed revision. See the [final publication record](#final-publication-record).
 
 Lesson 09 local verification, Release publication and CI failure-gate evidence are complete. See the [RTM run record](../RTM.md#continuous-integration-verification).
 
@@ -233,7 +233,7 @@ This handoff supplements the historical Lesson 09 record.
 | Source and local tests | Implementation `28f026d`. Deployed `87fbb88059d9ee4441c7fb3c930a6409de0a9265`. Corrected build 0 warnings / 0 errors, 115/115 local regressions and 13/13 bootstrap checks. |
 | CI/CD | [PR CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47594689188) and [main deploy](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447) passed. Windows LocalDB CI recorded 115/115. ZIP checksum, OIDC login, ZIP deployment and live HTTPS smoke all passed. Deploy completed December 5, 2026 at 22:10:44 UTC−04:00. |
 | Gate | [Intentional PR failure](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47597219288) retained test evidence and skipped Release packaging/upload. [Restored CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47598198106) passed. No deliberately failing deployment was run on main. |
-| Artifact | [Artifact 15964824148](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447/artifacts/15964824148). Independently downloaded and matched inner `cems-release.zip` SHA-256 `FC306545834AE075C58126F829A2FB6B67815EBEF11C7E59594B98C3B4C64112`. The GitHub wrapper SHA-256 was `7c5849703d10fd33d38344e0d659cbf7d2809971ac532bef2b6867d1cef57b98`. |
+| Artifact | GitHub artifact `15964824148` in the [initial deployment run](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447). GitHub sign-in is required to download. The independently downloaded inner `cems-release.zip` matched SHA-256 `FC306545834AE075C58126F829A2FB6B67815EBEF11C7E59594B98C3B4C64112`. The GitHub wrapper SHA-256 was `7c5849703d10fd33d38344e0d659cbf7d2809971ac532bef2b6867d1cef57b98`. |
 | Production migration history | PASS. Operator-verified production history contains all four expected migrations, each with EF Core 10.0.13. See the detailed evidence below. |
 | Production runtime authority | PASS. Operator-verified `cems_runtime` membership is limited to `db_datareader` and `db_datawriter`. Effective permissions confirmed required DML and denied the three sampled DDL permissions. Hosted account, Category, Event, and Registration operations established positive runtime DML. |
 | Firewall cleanup | PASS. The operator removed the temporary Query Editor client rule. Azure CLI confirmed only the two App Service rules remain, and the hosted Events catalog continued working. Azure Activity Log also recorded deletion of the earlier client-IP rule on December 5 at 20:41:29 UTC−04:00. |
@@ -300,3 +300,9 @@ Apply reviewed migrations separately under the authorized SQL migrator. Stop the
 Azure CLI returned exactly the two singleton SQL server rules listed above. The SQL public endpoint is enabled for this allowlist. No temporary client rule or `0.0.0.0` Allow Azure services rule was present. The live HTTPS catalog returned 200 and the filtered set matched all 11 demonstration Event IDs 24–34. The earlier operator evidence is the basis for the restricted runtime role and effective DML/DDL results.
 
 App Service logging readback confirmed filesystem Error, blob Off, web server HTTP sinks off, detailed errors off and failed request tracing off. The App Service plan is Free F1. The SQL database still showed free-limit enforcement with the AutoPause exhaustion behavior. The final audit made no platform or database changes. [Application logging evidence](Production-Readiness.md#final-free-tier-logging-audit).
+
+### Final publication record
+
+[Final PR #6](https://github.com/jmulinellitorres/CampusEvents/pull/6) merged documentation commit `831dc02` into production merge `277035f92c0b501160fc525d7e795e0a6b474082`. [Final PR CI 47611090457](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47611090457) and [automatic deployment 47612042023](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47612042023) succeeded. The pre-correction final regression baseline was 115 passed, 0 failed, 0 skipped.
+
+See [consolidated final acceptance](../RTM.md#consolidated-final-acceptance) for the outstanding capture and timing evidence.

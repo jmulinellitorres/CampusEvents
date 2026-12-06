@@ -1113,3 +1113,83 @@ Earlier tables record their original checkpoints. This table records the final s
 | AC-013 | The public repository contains the solution, application and test projects, four migrations, CI and CD, incremental lesson history, README, RTM and operational guides. Reproducible setup, database and hybrid deployment instructions and the live URL are present. | VERIFIED FOR LESSON SLICE |
 
 The approved baseline remains SRS v1.3.3. CR-005 / v1.4.0 remains proposed. The documented dual-role behavior and any observed Administrator pagination do not establish approval of the change request. [Consolidated evidence](docs/Project1-Traceability.md#final-submission-audit).
+
+## Consolidated final acceptance
+
+The tables below roll up the approved SRS v1.3.3 and track the proposed v1.4.0 changes where applicable. Evidence includes local automated and manual checks and hosted observations. Historical lesson rows retain their checkpoint status. PASS applies within the recorded verification scope. CR-005 approval remains pending.
+
+[Final PR #6](https://github.com/jmulinellitorres/CampusEvents/pull/6) merged documentation commit `831dc02` into production merge `277035f92c0b501160fc525d7e795e0a6b474082`. [Final PR CI 47611090457](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47611090457) and [automatic deployment 47612042023](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47612042023) succeeded. The pre-correction final regression baseline was 115 passed, 0 failed, 0 skipped.
+
+### Functional requirements and business rules
+
+| Requirement IDs | Observed evidence | Final status |
+| --- | --- | --- |
+| FR-ACC-001–007 | Lesson 04 and hosted checks exercised signup, duplicate login identity, valid and invalid sign-in, sign-out, protected operations and local return flow. | PASS |
+| FR-SRH-001–003, FR-SRH-005–007, FR-SRH-009 | SQL-backed catalog and Details, stable order, title/location search, Category filtering and no-results state. Automated page bounds and hosted populated 10/25/50 paging preserved criteria and sort. | PASS |
+| FR-SRH-004, FR-SRH-008 | Published Details and availability, plus Cancelled direct-link status and registration refusal, were exercised in Lessons 06–07 and hosted checks. | PASS |
+| FR-EVT-001–006 | Lessons 05–06 and hosted Organizer workflow verified owned Draft creation, required fields, validation, scoped management list and eligible edits. | PASS |
+| FR-EVT-007–011 | Verified publication and public discovery, eligible cancellation and retained Cancelled Details, and Draft-only deletion. The dependent-registration delete refusal was verified in isolation. | PASS |
+| FR-REG-001–008 | Lesson 07 and hosted flows verified confirmation, eligibility, duplicate/last-seat protection, My Registrations, cancellation and released capacity. | PASS |
+| FR-REG-009–010 | Owner roster showed current participants, count and available capacity. Foreign Organizer access was refused. Proposed dual-role read access was separately observed. | PASS |
+| FR-ADM-001–002, FR-ADM-004–007 | Lesson 08 and hosted checks verified Administrator access, Organizer role changes, cross-owner eligible cancellation and Category create/edit/delete with guards. | PASS |
+| FR-ADM-003 | Application-wide oversight verified. The proposed bounded 10/25/50 behavior has local HTTP and populated hosted evidence. | PASS within observed scope. CR-005 approval pending. |
+| BR-AUT-001–004 | Authenticated role gates, server-side mutation checks, foreign Organizer and dual-role mutation refusals, and Administrator cancellation boundary verified. | PASS |
+| BR-EVT-001–005 | Invalid date order, nonfuture publication, invalid capacity and Category, and excluded public states exercised in Lessons 02–06 and hosted scenarios. | PASS |
+| BR-EVT-006–010 | Cancellation cutoff, no republish, Draft delete guard, capacity floor and Cancelled edit/publish refusal were verified. The Draft dependency guard was exercised in isolation. | PASS |
+| BR-REG-001–006 | Participant authentication, unique registration, capacity ceiling, eligibility, own-only cancellation and count removal verified. | PASS |
+| BR-CAT-001–002 | Case-insensitive duplicate and referenced deletion refusals verified with database constraints and Administrator flows. | PASS |
+
+### Non-functional requirements
+
+| Requirement IDs | Observed evidence | Final status |
+| --- | --- | --- |
+| NFR-SEC-001–003 | Identity-backed authentication, action authorization, and antiforgery/negative HTTP checks. | PASS |
+| NFR-SEC-004–005 | Secret-boundary and tracked history inspection, protected host settings and OIDC, safe controlled errors and neutral unexpected error response. Hosted application audit delivery is tracked separately below. | PASS within observed scope |
+| NFR-PER-001 | [Lesson 09 measurements](#performance-verification) cover 500 Events and 2,000 current Registrations. First browse exceeded two seconds. [The local follow-up](#representative-performance-follow-up) measured both cold routes separately. Later hosted spot samples used a smaller dataset. Instructor approval for the representative environment remains unverified. | PARTIAL |
+| NFR-PER-002 | SQL eligibility, search and Category predicates precede materialization. Stable ordered retrieval is bounded to the selected page. | PASS within observed scope |
+| NFR-USA-001–004 | Role-specific navigation, validation and retained inputs, explicit destructive confirmation and visible outcomes observed in Lessons 05–09 and hosted workflows. | PASS |
+| NFR-ACC-001–003 | Labels, headings and page state were checked in Lesson 09. Later hosted populated paging worked with Tab, Shift+Tab and Enter. | PASS within observed scope |
+| NFR-REL-001–003 | Data persisted on refresh and normal redeploy. Negative tests verified unchanged state. SQL-backed capacity and concurrent last-seat checks passed. | PASS |
+| NFR-COM-001–002 | Lesson 09 Edge and Brave and Lesson 10 hosted browser/viewport observations cover tested desktop and mobile widths and normal-content overflow. | PASS within observed scope |
+
+### Acceptance criteria
+
+| Criterion | Observed evidence | Final status |
+| --- | --- | --- |
+| AC-001 | Hosted public browse, search, filter, Details and populated pagination with retained criteria. Bounds and no-results behavior were exercised. | PASS |
+| AC-002 | Registration, login, logout and protected access verified. | PASS |
+| AC-003 | Hosted owned lifecycle and refusal flows passed. The dependent Draft deletion refusal was verified in isolation. | PASS |
+| AC-004 | Eligible registration, My Registrations and own cancellation verified. | PASS |
+| AC-005 | SQL-backed and hosted rule enforcement, with unchanged state following refusals. | PASS |
+| AC-006 | Owner roster, foreign denial, and proposed dual-role read/owned mutation separation observed. | PASS |
+| AC-007 | Hosted role/Category management, broad cancellation and populated oversight paging passed. CR-005 approval remains pending for the proposed scope. | PASS within observed scope |
+| AC-008 | Refresh and fresh-session checks plus [PR #5 redeploy comparison](docs/Recovery-and-Incident-Response.md#pr-5-post-deployment-persistence). | PASS |
+| AC-009 | Validation, Identity, authorization and lifecycle refusal feedback and controlled error behavior verified. | PASS |
+| AC-010 | Final publication baseline and post-correction Release suite each passed 115 regressions. Registration and authorization coverage includes SQL-backed HTTP checks. See the seed correction result below. | PASS |
+| AC-011 | Security, usability, accessibility, reliability and compatibility evidence is recorded above. Representative performance approval and production audit delivery remain open in the Lesson 10 evidence. | PARTIAL |
+| AC-012 | Final PR CI, automatic deployment and HTTPS smoke succeeded. Earlier hosted workflows and redeployment evidence apply. Production application audit delivery remains open. | PARTIAL |
+| AC-013 | README covers prerequisites, configuration, migrations, build and tests. Operational files cover hybrid release and recovery. | PASS |
+
+### Superseded checkpoint findings
+
+- Earlier missing populated paging, keyboard navigation and hosted dual-role evidence were superseded by the December 6 hosted observations.
+- The earlier unavailable restart or redeploy persistence evidence was superseded by the PR #5 data and same-ticket comparison. Its key-directory and startup-log inspection gap was superseded by the later read-only inspection. The separate manual restart remains NOT EXECUTED.
+- The pending final publication CI and deployment were superseded by runs 47611090457 and 47612042023.
+- Production application audit delivery remains PARTIAL. [Diagnosis and correction](docs/Production-Readiness.md#final-publication-and-application-logging-correction).
+
+### Lesson 02 automated seed regression
+
+Lesson 02 v4.2.0 prescribes `DevelopmentSeedTests.SeedAsync_IsIdempotentWithEmptyAndPartialDevelopmentData`. The baseline test project lacked the prescribed class. Equivalent cases were in the Lesson 09 hardening tests. The correction moves the scenarios into the prescribed class and strengthens persisted snapshot comparisons without duplicating coverage. The three parameterized cases use freshly migrated, disposable SQL Server LocalDB catalogs via the existing fixture. They cover empty data, an existing Category and a foreign-owner Event with a seed title, and an existing Category with a retained seed-owner Event. Both initializer calls use fresh contexts. Persisted Category identities, owners, Event identities, titles, locations, start times and statuses are compared. The foreign-owner Event is explicitly checked to remain Draft after both calls. The focused Release rerun with the restored assertion passed 3, failed 0 and skipped 0 in 13 seconds. The preceding complete Release suite passed 115, failed 0 and skipped 0 in 8.7161 minutes. The required pull request CI will run the complete suite for the restored assertion. This supersedes the historical Lesson 02 NOT EXECUTED entry for the prescribed test, while preserving Lesson 09's historical evidence.
+
+### Representative performance follow-up
+
+NFR-PER-001 requires normal browse and Details within approximately two seconds with up to 500 Events and 2,000 current Registrations under approved single-user instructor conditions. Lesson 09 v4.0.0 calls for separate repeated browse and Details timings, with dataset, environment, tool, routes and warm-up documented.
+
+A local Release published with .NET SDK 10.0.400 ran in Production mode on runtime 10.0.11 and Windows build 26300. It used a migrated, disposable SQL Server Express LocalDB 17.0.1000.7 catalog. The fixture created and counted 500 upcoming Published Events and four current Registrations per Event. A single sequential .NET 10 HttpClient retrieved complete responses over loopback HTTP. Each route had its own fresh Kestrel process. Timing began after the listening message. All responses were HTTP 200. LocalDB was already running after migration and fixture insertion. The regression suite ran on the same machine during this probe. The disposable catalog was dropped afterward.
+
+| Route | Process start to listen (ms) | First request (ms) | Seven repeated requests (ms) |
+| --- | ---: | ---: | --- |
+| `GET /Events` | 652.00 | 1,821.00 | 82.20, 30.66, 6.02, 6.45, 6.29, 7.42, 6.46 |
+| `GET /Events/Details/1` | 409.62 | 1,337.10 | 80.72, 30.45, 50.90, 15.71, 3.96, 4.21, 5.05 |
+
+A separate timed browse trace measured 394.10 ms to listen, then 1,449.50 ms for the first response and 92.87 ms for the second. In the first server request, 741 ms elapsed from request start to EF Core's ContextInitialized event. This interval includes MVC and application work as well as first-use EF setup and does not isolate model initialization. Query compilation began 47 ms later. The first connection open took 117 ms while later pooled opens took approximately 0 to 1 ms. Another 276 ms elapsed from the first open completion to the first request finish, including query execution, additional queries and response rendering. The second server request finished in 86 ms. These observations show significant first-request work after the application was listening. They do not establish the exact cause of the earlier 3,175.10 ms request, which had no phase trace and used HTTPS. It remains part of the [historical timing record](#performance-verification). NFR-PER-001 remains PARTIAL pending instructor approval of the representative environment. No representative data was added to production.

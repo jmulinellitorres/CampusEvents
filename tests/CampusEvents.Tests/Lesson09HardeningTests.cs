@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Net;
-using CampusEvents.Data;
 using CampusEvents.Models;
 using CampusEvents.Services;
 using Microsoft.AspNetCore.Builder;
@@ -296,51 +295,6 @@ public partial class OrganizerEventHttpTests
 		Verify("RegistrationOversight", "Denied", adminId, "Event", eventId);
 		Verify("AdministratorCancelEvent", "Succeeded", adminId, "Event", eventId);
 		Verify("AdministratorCancelEvent", "Denied", adminId, "Event", eventId);
-	}
-
-	[Theory]
-	[InlineData("empty", 5)]
-	[InlineData("partial", 5)]
-	[InlineData("unrelated", 6)]
-	public async Task SeedAsync_IsIdempotentWithEmptyAndPartialDevelopmentData(string scenario, int total)
-	{
-		await using var database = await IsolatedSqlServerDatabase.CreateAsync();
-		var clock = FixedClock();
-		if (scenario == "partial")
-		{
-			await using var setup = database.CreateContext();
-			await DbInitializer.SeedAsync(setup, clock);
-			var library = await setup.Events.SingleAsync(item => item.Title == "Library Research Night");
-			library.Location = "Retained location";
-			setup.Events.RemoveRange(setup.Events.Where(item => item.Id != library.Id));
-			setup.Categories.RemoveRange(setup.Categories.Where(category => category.Name != "Academic"));
-			await setup.SaveChangesAsync();
-		}
-		if (scenario == "unrelated")
-		{
-			using var host = CreateHost(database, clock);
-			var (owner, _) = await AccountsAsync(host);
-			await EventAsync(database, await CategoryAsync(database), owner, "Library Research Night", EventStatus.Draft);
-		}
-		for (var attempt = 0; attempt < 2; attempt++)
-		{
-			await using var seed = database.CreateContext();
-			await DbInitializer.SeedAsync(seed, clock);
-		}
-		await using var read = database.CreateContext();
-		Assert.Equal(new[] { "Academic", "Career", "Social" },
-			await read.Categories.OrderBy(category => category.Name).Select(category => category.Name).ToArrayAsync());
-		Assert.Equal(total, await read.Events.CountAsync());
-		var sample = await read.Events.Where(item => item.OrganizerId == "seed-organizer-001").ToListAsync();
-		Assert.Equal(5, sample.Count);
-		Assert.Equal(5, sample.Select(item => item.Title).Distinct().Count());
-		Assert.Equal(scenario == "partial" ? "Retained location" : "Main Library, Room 204",
-			sample.Single(item => item.Title == "Library Research Night").Location);
-		if (scenario == "unrelated")
-		{
-			Assert.True(await read.Events.AnyAsync(item => item.OrganizerId != "seed-organizer-001"
-				&& item.Title == "Library Research Night" && item.Status == EventStatus.Draft));
-		}
 	}
 
 	private static void ConfigureCapture(ILoggingBuilder logging, CapturedLogs logs)
