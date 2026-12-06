@@ -1120,6 +1120,8 @@ The tables below roll up the approved SRS v1.3.3 and track the proposed v1.4.0 c
 
 [Final PR #6](https://github.com/jmulinellitorres/CampusEvents/pull/6) merged documentation commit `831dc02` into production merge `277035f92c0b501160fc525d7e795e0a6b474082`. [Final PR CI 47611090457](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47611090457) and [automatic deployment 47612042023](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47612042023) succeeded. The pre-correction final regression baseline was 115 passed, 0 failed, 0 skipped.
 
+[PR #7](https://github.com/jmulinellitorres/CampusEvents/pull/7) merged and [Azure deployment 47616859797](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47616859797) succeeded for production revision `25fa2460567231184a2508a38a7115a0f8d0d183`.
+
 ### Functional requirements and business rules
 
 | Requirement IDs | Observed evidence | Final status |
@@ -1166,8 +1168,8 @@ The tables below roll up the approved SRS v1.3.3 and track the proposed v1.4.0 c
 | AC-008 | Refresh and fresh-session checks plus [PR #5 redeploy comparison](docs/Recovery-and-Incident-Response.md#pr-5-post-deployment-persistence). | PASS |
 | AC-009 | Validation, Identity, authorization and lifecycle refusal feedback and controlled error behavior verified. | PASS |
 | AC-010 | Final publication baseline and post-correction Release suite each passed 115 regressions. Registration and authorization coverage includes SQL-backed HTTP checks. See the seed correction result below. | PASS |
-| AC-011 | Security, usability, accessibility, reliability and compatibility evidence is recorded above. Representative performance approval and production audit delivery remain open in the Lesson 10 evidence. | PARTIAL |
-| AC-012 | Final PR CI, automatic deployment and HTTPS smoke succeeded. Earlier hosted workflows and redeployment evidence apply. Production application audit delivery remains open. | PARTIAL |
+| AC-011 | Security, usability, accessibility, reliability and compatibility evidence is recorded above. The tested audit delivery is verified. Representative performance approval and timing acceptance remain open. | PARTIAL |
+| AC-012 | PR #7 deployment succeeded on the Lesson 10 Azure for Students hybrid path. Earlier UC-001 through UC-008 hosted demonstrations and persistence evidence, plus the production audit capture below, verify deployment and hosted demonstration. Instructor approval of the specific environment is unconfirmed in the record. | VERIFIED for deployment and hosted demonstration. PARTIAL for formal acceptance pending environment approval evidence. |
 | AC-013 | README covers prerequisites, configuration, migrations, build and tests. Operational files cover hybrid release and recovery. | PASS |
 
 ### Superseded checkpoint findings
@@ -1175,7 +1177,7 @@ The tables below roll up the approved SRS v1.3.3 and track the proposed v1.4.0 c
 - Earlier missing populated paging, keyboard navigation and hosted dual-role evidence were superseded by the December 6 hosted observations.
 - The earlier unavailable restart or redeploy persistence evidence was superseded by the PR #5 data and same-ticket comparison. Its key-directory and startup-log inspection gap was superseded by the later read-only inspection. The separate manual restart remains NOT EXECUTED.
 - The pending final publication CI and deployment were superseded by runs 47611090457 and 47612042023.
-- Production application audit delivery remains PARTIAL. [Diagnosis and correction](docs/Production-Readiness.md#final-publication-and-application-logging-correction).
+- The PR #7 production capture supersedes the earlier filesystem 404 and local-only audit results for the tested catalog and failed-login requests. [Production audit verification](#production-application-audit-acceptance).
 
 ### Lesson 02 automated seed regression
 
@@ -1193,3 +1195,7 @@ A local Release published with .NET SDK 10.0.400 ran in Production mode on runti
 | `GET /Events/Details/1` | 409.62 | 1,337.10 | 80.72, 30.45, 50.90, 15.71, 3.96, 4.21, 5.05 |
 
 A separate timed browse trace measured 394.10 ms to listen, then 1,449.50 ms for the first response and 92.87 ms for the second. In the first server request, 741 ms elapsed from request start to EF Core's ContextInitialized event. This interval includes MVC and application work as well as first-use EF setup and does not isolate model initialization. Query compilation began 47 ms later. The first connection open took 117 ms while later pooled opens took approximately 0 to 1 ms. Another 276 ms elapsed from the first open completion to the first request finish, including query execution, additional queries and response rendering. The second server request finished in 86 ms. These observations show significant first-request work after the application was listening. They do not establish the exact cause of the earlier 3,175.10 ms request, which had no phase trace and used HTTPS. It remains part of the [historical timing record](#performance-verification). NFR-PER-001 remains PARTIAL pending instructor approval of the representative environment. No representative data was added to production.
+
+### Production application audit acceptance
+
+**VERIFIED for the tested scope.** The December 6, 2026 production capture on the PR #7 revision delivered catalog and failed-login HTTP metadata and the structured failed Login event to the App Service filesystem. The operator restored Error. Zero matches were reported for the synthetic email, password and search value. Framework static asset diagnostics included internal physical paths, so the evidence record retains only sanitized findings. [Capture details](docs/Production-Readiness.md#december-6-production-application-audit-verification).
