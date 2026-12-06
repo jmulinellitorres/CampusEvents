@@ -514,3 +514,25 @@ The operational registers and [deployment SOP](Operations-SOP.md) identify the o
 ## Current promotion decision
 
 **NO-GO FOR PRODUCTION PROMOTION.** Lesson 09 regression, recovery, dependency, Release and CI evidence is complete for this slice. Approved hosting, database principals, key custody, institutional time and privacy policies, recovery objectives, authorized operational owners and live verification remain pending for Lesson 10.
+
+## Lesson 10 hosted production-readiness evidence
+
+At the [production App Service](https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net), read-only inspection showed HTTPS-only enabled. HTTP returned 301 to HTTPS with HSTS on sampled HTTPS responses. The Identity authentication cookie had Secure, HttpOnly and SameSite=Lax. Hosted authorization challenges, validation, a generic error page and sampled disclosure checks behaved as documented in the RTM.
+
+### Antiforgery cookie finding
+
+SRS §10.1 NFR-SEC-003 requires ASP.NET Core's normal antiforgery protection for applicable state-changing forms. It specifies no Secure attribute for the antiforgery cookie. MVC is enabled in [Program.cs](../src/CampusEvents/Program.cs#L20), the [Register form](../src/CampusEvents/Views/Account/Register.cshtml#L17) generates a token, and the [Account POST](../src/CampusEvents/Controllers/AccountController.cs#L39) uses `ValidateAntiForgeryToken`. Registration mutation actions also validate the token. No antiforgery cookie policy override is configured, so the framework default `CookieSecurePolicy.None` applies. Hosted forms rendered request tokens and a tokenless POST returned HTTP 400. The separate antiforgery cookie had HttpOnly and SameSite=Strict, with Secure absent. The sampled antiforgery requirement passed. Setting Secure on that cookie is optional hardening under the supplied course documents. [ASP.NET Core 10 defaults](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.antiforgery.antiforgeryoptions.cookie?view=aspnetcore-10.0).
+
+| Control | Result |
+|---|---|
+| HTTPS and session attributes | PASS for sampled hosted HTTPS and authentication flags. Restart and session/key persistence NOT EXECUTED. |
+| Startup and logging | PARTIAL. Controlled errors showed no technical exception details. Host metadata reported both HTTP logging destinations disabled and filesystem application logging set to Error. Sanitized startup/application log and key persistence review remain open. |
+| Production migration history | PASS. Operator verified the four expected `cemsdb` history rows with EF Core 10.0.13. [Migration IDs](Operations-SOP.md#verified-production-sql-and-firewall-evidence). |
+| Production runtime authority | PASS. Operator confirmed only `db_datareader` and `db_datawriter` membership. Effective DML was allowed and CREATE TABLE, ALTER TABLE and ALTER SCHEMA were denied. [Permission results](Operations-SOP.md#verified-production-sql-and-firewall-evidence). |
+| SQL firewall cleanup | PASS. The operator removed the Query Editor client rule, confirmed only the two App Service rules remained, and verified continued hosted catalog access. [Firewall inventory](Operations-SOP.md#verified-production-sql-and-firewall-evidence). |
+| Browser and accessibility | PASS for hosted Edge and Brave public spot checks. Core accessibility remains PARTIAL pending populated public paging by keyboard. |
+| Performance | PARTIAL. Three hosted catalog responses took 0.507–0.833 s and three Details responses took 0.497–0.625 s. Earlier catalog timed out after 30.014 s and then took 19.891 s. Lesson 09 local Release used 500 Events and 2,000 Registrations. The catalog first response was 3,175.10 ms and warm median 14.68 ms. Details first response was 146.46 ms and warm median 8.26 ms. No formal approval record or approved representative hosted workload was available. |
+
+[Deployment and HTTPS smoke](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447) passed. Overall acceptance remains PARTIAL.
+
+The protected pre-redeployment baseline confirmed Administrator access and Secure, HttpOnly, SameSite=Lax Identity cookie attributes. Same-session behavior and Data Protection review are pending the final documentation deployment.

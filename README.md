@@ -313,18 +313,29 @@ See the [RTM verification record](RTM.md#continuous-integration-verification) an
 
 ## Production deployment
 
-Lesson 10 establishes the approved hosting environment,
-production database configuration, migration procedure,
-continuous deployment and live smoke verification.
+**Production application** [https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net](https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net)
 
-Production configuration uses protected host settings rather
-than tracked credential values.
+CampusEvents uses the Lesson 10 hybrid path on Azure for Students. Windows App Service `cems-jmt` in `rg-cems` uses Azure SQL `cemsdb`. The project and CI use .NET 10.
 
-The deployment operator must review the intended database,
-migration history, artifact checksum, recovery point,
-runtime authority and operational controls before promotion.
+From a fresh checkout, run:
 
-Production deployment URL: Pending Lesson 10.
+```powershell
+git clone https://github.com/jmulinellitorres/CampusEvents.git
+cd CampusEvents
+dotnet restore
+dotnet build --no-restore
+dotnet test --no-build --no-restore
+```
+
+1. Clone the repository and follow the restore, build and test steps above. Verify the target before applying the reviewed EF migrations through a separately authorized migration identity. Keep the restricted runtime connection in protected App Service settings.
+2. Follow the [Operations SOP](docs/Operations-SOP.md#lesson-10-hybrid-deployment-handoff) for the initial manual ZIP deployment and approved one-time Production Administrator initialization. Keep Development seeding disabled in Production.
+3. Normal releases on `main` run the reusable Windows LocalDB CI job, verify the same run's ZIP checksum, use OIDC to deploy the ZIP, and smoke-test the live `/Events` endpoint.
+
+[Lesson 10 PR CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47594689188) and the [production deployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447) passed. The deployment CI recorded 115 passing tests for `87fbb88059d9ee4441c7fb3c930a6409de0a9265`. The inner Release ZIP independently matched SHA-256 `FC306545834AE075C58126F829A2FB6B67815EBEF11C7E59594B98C3B4C64112`.
+
+See the [Lesson 10 RTM](RTM.md#lesson-10--cloud-deployment-devops-and-midterm-delivery) and [acceptance record](docs/Project1-Traceability.md#lesson-10-hosted-acceptance) for confirmed hosted results and open checks. Keep the live URL available through grading.
+
+The isolated migration release-stop rehearsal and the [production migration, runtime authority, and firewall checks](docs/Operations-SOP.md#verified-production-sql-and-firewall-evidence) passed. The [pre-redeployment baseline](docs/Recovery-and-Incident-Response.md#final-documentation-redeployment-baseline) is ready for comparison during the final documentation deployment. Hosted populated pager traversal, dual-role access, and representative performance remain open.
 
 ## Project documentation
 
