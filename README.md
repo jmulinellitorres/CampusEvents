@@ -335,7 +335,7 @@ dotnet test --no-build --no-restore
 
 See the [Lesson 10 RTM](RTM.md#lesson-10--cloud-deployment-devops-and-midterm-delivery) and [acceptance record](docs/Project1-Traceability.md#lesson-10-hosted-acceptance) for confirmed hosted results and open checks. Keep the live URL available through grading.
 
-The isolated migration release-stop rehearsal and the [production migration, runtime authority, and firewall checks](docs/Operations-SOP.md#verified-production-sql-and-firewall-evidence) passed. The [pre-redeployment baseline](docs/Recovery-and-Incident-Response.md#final-documentation-redeployment-baseline) is ready for comparison during the final documentation deployment. Hosted populated pager traversal, dual-role access, and representative performance remain open.
+The isolated migration release-stop rehearsal and the [production migration, runtime authority, and firewall checks](docs/Operations-SOP.md#verified-production-sql-and-firewall-evidence) passed. The [PR #5 automatic redeployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47604992322) succeeded for `64a927bc389d05265d995f6c3820e11d7916b0a8`. The [pre/post comparison](docs/Recovery-and-Incident-Response.md#pr-5-post-deployment-persistence) verified fixture persistence and existing Administrator access without a fresh sign-in. Hosted populated pager traversal, dual-role access, and representative performance remain open.
 
 ## Project documentation
 

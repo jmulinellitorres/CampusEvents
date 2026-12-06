@@ -240,6 +240,8 @@ This handoff supplements the historical Lesson 09 record.
 | Migration failure stop | PASS in isolated LocalDB. Real uniqueness migration failed on duplicate Category data, exit 1, migration history absent, downstream local sentinel skipped. Correcting the duplicate yielded exit 0, one history row and one sentinel invocation. The database was removed. No Azure deployment was invoked. |
 | Host acceptance | Live smoke passed. See the [hosted RTM](../RTM.md#lesson-10--cloud-deployment-devops-and-midterm-delivery) for executed functional results and remaining checks. |
 | Restart | Pre-restart baseline captured and deployment idle. Write activity could not be independently confirmed because the authorized SQL activity login returned 18456. Restart and post-restart tests were NOT EXECUTED. |
+| Documentation redeployment | PASS. [Automatic run 47604992322](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47604992322) succeeded for `64a927bc389d05265d995f6c3820e11d7916b0a8`. CI passed 115 tests, and ZIP checksum, OIDC deployment and live HTTPS smoke passed. CI recorded inner Release ZIP SHA-256 `A89FB17DF25054F43E2CCAC832C22E1F2A43336075933E9D8F457B6C9EBA4D28`. |
+| Post-redeployment data and session | PASS. The saved browser profile reached `/Admin` with HTTP 200 and the Administrator role before any fresh sign-in. The fixture digest matched. Event 4 kept its owner, Published status, capacity 2, one current registration and one remaining place. [Post-deployment record](Recovery-and-Incident-Response.md#pr-5-post-deployment-persistence). |
 
 For the next authorized restart or redeployment, establish a clear deployment and write window, capture the redacted fixture baseline, compare a previously persisted Event and Registration afterward, and record sanitized startup/deployment logs and Data Protection/session behavior.
 
@@ -275,7 +277,7 @@ Azure CLI confirmed that only the following firewall rules remained after tempor
 | `CEMS-WebApp-01` | `68.221.224.254` |
 | `CEMS-WebApp-02` | `68.221.89.1` |
 
-The earlier read-only review had observed the Query Editor client rule and received SQL login error 18456 on the separate write-activity preflight. The operator evidence closes the migration, runtime permission, and firewall checks. The earlier write-activity and post-redeployment results retain their recorded statuses.
+The earlier read-only review had observed the Query Editor client rule and received SQL login error 18456 on the separate write-activity preflight. The operator evidence closes the migration, runtime permission, and firewall checks. The prior manual restart remains NOT EXECUTED. The later automatic deployment supplied the separate successful post-redeployment comparison.
 
 ### Reproduce the hybrid release
 

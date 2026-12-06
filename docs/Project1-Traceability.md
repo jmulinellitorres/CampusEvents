@@ -102,7 +102,7 @@ Lesson 09 local and CI verification passed. Documentation-revision validation an
 
 [Production application](https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net) · [Full hosted requirements evidence](../RTM.md#lesson-10--cloud-deployment-devops-and-midterm-delivery) · [Hybrid release handoff](Operations-SOP.md#lesson-10-hybrid-deployment-handoff)
 
-Azure for Students, `rg-cems`, Windows App Service `cems-jmt`, Azure SQL `cemsdb`. The deployed main revision is `87fbb88059d9ee4441c7fb3c930a6409de0a9265`. [Lesson 10 PR CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47594689188) · [Successful deployment and HTTPS smoke](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447).
+Azure for Students, `rg-cems`, Windows App Service `cems-jmt`, Azure SQL `cemsdb`. The first automatic production deployment used `87fbb88059d9ee4441c7fb3c930a6409de0a9265`. PR #5 subsequently deployed `64a927bc389d05265d995f6c3820e11d7916b0a8`. [Lesson 10 PR CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47594689188) · [Initial automatic deployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447) · [Documentation redeployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47604992322).
 
 | Requirement | Lesson 10 evidence | Status |
 |---|---|---|
@@ -111,7 +111,7 @@ Azure for Students, `rg-cems`, Windows App Service `cems-jmt`, Azure SQL `cemsdb
 | UC-005 / AC-003 | Owned management and foreign Organizer paths verified. The demo path passed, with the broader lifecycle and dual-role evidence open. | PARTIAL |
 | UC-006 / AC-006 | Owner and foreign Organizer behavior observed. The dual-role hosted check was NOT EXECUTED. | PARTIAL |
 | UC-007–008 / AC-007 | Administrator Category/role management, populated oversight paging and cancellation verified. | PASS |
-| AC-008 | Refresh and fresh-session persistence observed. Restart/redeploy and Data Protection checks NOT EXECUTED. | PARTIAL |
+| AC-008 | Refresh/fresh-session persistence and ordinary redeployment persistence observed. After PR #5, the protected fixture digest and Event 4 owner, status, registration count and capacity matched. Existing Administrator access remained available without fresh sign-in in the restored profile. | PASS |
 | AC-010 | 115/115 LocalDB regressions, 13/13 local bootstrap checks and 115/115 in the Windows deployment CI job. | PASS |
 | AC-011 | Two-browser, HTTPS, role boundaries, safe errors and responsive/focus sampling observed. Populated keyboard, approved workload and startup/key evidence remain open. | PARTIAL |
 | AC-012 | Same-run checksum, OIDC, hosted deploy and live HTTPS smoke passed. Prescribed hosted acceptance remains incomplete. | PARTIAL |
@@ -119,7 +119,7 @@ Azure for Students, `rg-cems`, Windows App Service `cems-jmt`, Azure SQL `cemsdb
 
 The downloaded inner Release ZIP matched SHA-256 `FC306545834AE075C58126F829A2FB6B67815EBEF11C7E59594B98C3B4C64112`. The [intentional CI failure](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47597219288) skipped Release packaging and upload. [Restored CI](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47598198106) passed.
 
-Submission closeout includes populated public paging and keyboard access, hosted dual-role evidence, an authorized restart **or** redeploy with persisted Event/Registration and redacted startup/session evidence, and any outstanding approved-workload and deployment records. Keep the live URL available. Submit the public GitHub link and both reviewed-caption public or unlisted YouTube videos per the rubric.
+Submission closeout includes populated public paging and keyboard access, hosted dual-role evidence, sanitized application startup and direct key-custody records, and outstanding approved-workload evidence. Hosted persistence and ticket continuity across the authorized redeployment passed. Keep the live URL available. Submit the public GitHub link and both reviewed-caption public or unlisted YouTube videos per the rubric.
 
 ### Mandatory follow-up results
 
@@ -127,4 +127,4 @@ Submission closeout includes populated public paging and keyboard access, hosted
 - **PASS — pre-redeployment baseline.** Private Administrator access, Event 4 and its current registration count were recorded. [Protected comparison sequence](Recovery-and-Incident-Response.md#final-documentation-redeployment-baseline).
 - **PASS — production migration, runtime authority, and firewall cleanup.** Operator evidence confirmed four EF Core 10.0.13 migrations, exactly two runtime roles with DML allowed and sampled DDL denied, and removal of temporary Query Editor access. The hosted catalog continued working with only the two App Service firewall rules. [Detailed operator evidence](Operations-SOP.md#verified-production-sql-and-firewall-evidence).
 - **PARTIAL — public paging, dual-role and performance.** No eligible catalog fixtures, hosted dual-role session or approved representative hosted workload were available. The unchanged earlier evidence includes the populated public first page, isolated dual-role behavior and Lesson 09 local measurements with 500 Events and 2,000 Registrations.
-- **NOT EXECUTED — cross-redeployment persistence.** The final documentation deployment and post-deployment comparison remain pending.
+- **PASS — cross-redeployment persistence and authentication continuity.** [PR #5 deployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47604992322) succeeded for `64a927bc389d05265d995f6c3820e11d7916b0a8`. The protected data digest matched and Administrator access survived the deployment and local browser reopening without a fresh sign-in. See the [pre/post comparison](Recovery-and-Incident-Response.md#pr-5-post-deployment-persistence).
