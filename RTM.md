@@ -1030,11 +1030,11 @@ The corrected local build had zero warnings and errors. **115/115** LocalDB regr
 
 | Requirement / Use case | Implementation | Verification / observed evidence | Status | Notes |
 |---|---|---|---|---|
-| UC-001, FR-SRH-001–009, AC-001 | Events catalog and Details | Hosted search, Category, combined criteria, empty state and controlled 400/404 verified. Draft/started Events were excluded. Direct previously Published Cancelled Details remained visible. With 11 eligible Events, page 1 showed 1–10 and Next/Last retained both filters and size 10. | PARTIAL | Harness selector stopped before populated page 2. Fixtures were cancelled. Empty-state sizes 25/50 retained criteria. Populated navigation and pager keyboard checks remain open. |
+| UC-001, FR-SRH-001–009, AC-001 | Events catalog and Details | Hosted search, Category, combined criteria, empty state and controlled 400/404 verified. Draft/started Events were excluded. Direct previously Published Cancelled Details remained visible. The populated follow-up verified both pages at size 10 and all 11 rows at sizes 25 and 50. First, Previous, Next and Last retained the active criteria. | PASS | December 6 follow-up used retained Events 24–34 and the rendered Event card links. |
 | UC-002, FR-ACC-001–007, AC-002 | Account forms and Identity | Hosted registration, validation, duplicate/wrong-password feedback, safe return URL, role navigation, login/logout and protected challenges passed. Tokenless POST returned 400. | PASS | Duplicate refusal was verified after an initial 429 and the rate-limit window. |
 | UC-003–004, FR-REG-001–008, AC-004–005 | Registration service and personal registrations | Last seat changed 1→0. Duplicate/full/Draft/Cancelled/started cases were refused. Foreign cancellation returned 404. Own cancellation released capacity and persisted. After-start cancellation preserved the registration. | PASS | Sequential hosted checks. Isolated concurrency evidence remains in earlier lessons. |
-| UC-005, FR-EVT-001–011, BR-AUT-002, AC-003 | Organizer lifecycle and ownership | Hosted owned Draft create, edit, publish, cancel and permitted delete, plus invalid capacity. Foreign Draft Details/Edit and foreign Edit/Publish/Cancel/Delete POSTs returned 404 with the Draft unchanged. | PARTIAL | Rubric demo path passed. The hosted dual-role mutation boundary is open and the full lifecycle matrix was not repeated on the host. |
-| UC-006, BR-AUT-002/004, AC-006 | Organizer roster | Owner saw the fictional registration and counts. Foreign Organizer got 404 and Administrator-only got 403. | PARTIAL | Hosted dual-role foreign roster read and continued foreign mutation refusal were NOT EXECUTED. |
+| UC-005, FR-EVT-001–011, BR-AUT-002, AC-003 | Organizer lifecycle and ownership | Hosted owned Draft create, edit, publish, cancel, permitted deletion and validation passed. Ordinary and dual-role foreign mutations were refused. Hosted owner-only refusals were confirmed, including a positive capacity reduction below two current registrations. | PASS for reachable hosted flows | Deleting a Draft with pre-existing registrations remains isolated-only evidence. The normal app rejects Draft registration and has no unpublish transition. |
+| UC-006, BR-AUT-002/004, AC-006 | Organizer roster | Owner saw the fictional registration and counts. Foreign Organizer got 404 and Administrator-only got 403. A freshly authenticated dual-role session read the foreign roster with HTTP 200, one participant, capacity 2 and one remaining place. | PASS | The roster exposed zero mutation forms. The Organizer grant was removed, and a fresh Administrator-only session again received 403. |
 | UC-007, FR-ADM-001–002/005–007, AC-007 | Administrator management | Grant/removal passed in fresh sessions. Category create, rename and unused deletion succeeded. Duplicate and referenced deletion refused. | PASS | Original Administrator preserved. Temporary follow-up grants removed. |
 | UC-008, FR-ADM-001/003–004, AC-007 | Administrator oversight | Cross-owner oversight. Eleven Events gave 10+1 at size 10 and 11 on one page at sizes 25/50. Invalid size returned 400. Malformed/out-of-range pages normalized. Eligible cancellation kept the original owner. Repeat/started cancellations refused. | PASS | Transient Admin paging Drafts removed. |
 | NFR-SEC-001–005, AC-009/011 | Authorization, Identity, MVC antiforgery and error handling | Hosted HTTPS, HSTS, secure Identity cookie, protected routes, tokenless POST 400 and generic error responses observed. | PARTIAL | Sampled NFR-SEC-003 passed. Antiforgery Secure is optional hardening. Host startup logs and Data Protection evidence are open. |
@@ -1053,7 +1053,7 @@ The rubric requires a public repository with README and RTM, the 5–7 minute de
 
 | Scenario | Actual result | Status |
 |---|---|---|
-| UC-001 / AC-001 / NFR-ACC-002 | The current hosted catalog returned HTTP 200 with zero eligible Events and no Next link. No authorized Organizer session or populated paging fixtures were available. The earlier populated first-page range and filter-preserving Next/Last links remain valid evidence. | PARTIAL — actual populated page 2 and keyboard traversal NOT EXECUTED |
+| UC-001 / AC-001 / NFR-ACC-002 | At this earlier checkpoint, the hosted catalog returned HTTP 200 with zero eligible Events and no Next link. No authorized Organizer session or populated paging fixtures were available. The earlier populated first-page range and filter-preserving Next/Last links remain valid evidence. | PARTIAL at this checkpoint — superseded by the December 6 populated pager PASS below |
 | UC-006 / BR-AUT-002, BR-AUT-004 | The earlier hosted owner and foreign Organizer results stand. Lesson 09 recorded isolated dual-role foreign roster access. No authorized hosted dual-role session was available in this follow-up. | PARTIAL — hosted dual-role read and mutation refusal NOT EXECUTED |
 | NFR-PER-001–002 | Lesson 09 local published Release contained 500 Events and 2,000 Registrations. First catalog 3,175.10 ms and warm median 14.68 ms. First Details 146.46 ms and warm median 8.26 ms. The Lesson 10 small-hosted-workload samples remain above. | PARTIAL — no evidence of formal approval of the earlier dataset/environment or access to an approved representative hosted workload |
 | Lesson 10 production migration history | Operator verified all four expected migration IDs in `cemsdb`, each with EF Core 10.0.13. Prior isolated LocalDB migration evidence remains above. See the [verified migration IDs](docs/Operations-SOP.md#verified-production-sql-and-firewall-evidence). | PASS |
@@ -1063,4 +1063,53 @@ The rubric requires a public repository with README and RTM, the 5–7 minute de
 | AC-008 redeployment baseline and result | The December 5 pre-redeploy protected snapshot showed Event 4 Published under its fictional owner, capacity 2, one current registration and one remaining place. [PR #5 deployment](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47604992322) passed. The December 6 post-deployment fixture digest matched. | PASS |
 | Hosted authentication continuity | The local browser process stopped during the wait. The original profile was reopened after deployment without a fresh sign-in. `/Admin` returned 200 with Administrator, and the Identity cookie attributes matched. | PASS for observed ticket continuity. Direct key-store and application startup log inspection NOT EXECUTED. |
 
+### December 6 hosted pagination follow-up
+
+The earlier harness stopped on populated page 1. This follow-up used the rendered `article.event-card .event-card-title a` elements and read the numeric range from the result summary. One fictional Coordinator published Events 24–34 in Campus Engagement, Category 3. All 11 remain Published for the graded demonstration. The Coordinator's Organizer grant was removed, and the Administrator user list confirmed ordinary access. The original Administrator account and role assignments were preserved.
+
+| Scenario | Actual hosted evidence | Status |
+|---|---|---|
+| UC-001 / AC-001, page size 10 | Edge followed Next to page 2, Previous to page 1, Last to page 2 and First to page 1. All returned HTTP 200. Page 1 showed Events 24–33, results 1–10 of 11. Page 2 showed Event 34, result 11 of 11. Search, Category and page size were retained in all four links, requests and rendered controls. | PASS |
+| UC-001 / AC-001, page sizes 25 and 50 | The catalog form retained the search and Category as each size was selected. Both sizes returned HTTP 200 and Events 24–34 on page 1 of 1. No pager was shown. | PASS |
+| NFR-ACC-002, populated pager | Tab reached pager links with visible focus. Shift+Tab moved from Last to Next, and Enter activated each of Next, Previous, Last and First. | PASS for the hosted pager |
+| UC-006 hosted dual-role follow-up | No approved additional-Administrator provisioning and revocation procedure was available at this checkpoint. The existing Administrator was used only to manage the fictional Organizer and Category. | NOT EXECUTED at this checkpoint — superseded by the authorized original-account verification below |
+
+[Public demonstration catalog](https://cems-jmt-emc5b0adgzerf4c2.spaincentral-01.azurewebsites.net/Events?search=Campus+Discovery+Week&categoryId=3&pageSize=10).
+
+### December 6 hosted dual-role and Azure inspection
+
+| Scenario | Actual evidence | Status |
+|---|---|---|
+| UC-006 foreign roster and counts | The original Administrator received 403 before the grant. After the authorized temporary Organizer grant and fresh private sign-in, `/Events/Registrations/4` returned 200 with capacity 2, one current registration, one remaining place, one participant row and zero roster mutation forms. | PASS |
+| BR-AUT-002 dual-role foreign mutations | Organizer Edit, Publish, Cancel and DeleteConfirmed POSTs for Event 4 all returned 404. The redacted Event details hash matched `03d632f0b67cc1a94560f5cdafdbab079bb001eeac35108e15dffe9ab0a9558d`. Its original owner, Published status and registration count remained unchanged. | PASS |
+| Original Administrator role restoration | Organizer grant removed via the authorized interface. Fresh private sign-in showed only Administrator. Administration returned 200, foreign roster and Organizer management returned 403. The original Administrator role and credentials were preserved. | PASS |
+| Production logging | Read-only configuration and available Windows event log inspected. Filesystem application logging is Error. HTTP sinks, app blob logging, detailed errors and failed request tracing were off. Zero Azure Monitor diagnostic log categories enabled. The Windows event log contained 70 events, including 18 ASP.NET Core Module events. Classification identified 9 startup-success and 8 shutdown markers, with zero matching startup-failure markers. | PARTIAL for application logging coverage — the application log directory returned 404, so Info-level audit delivery was not verified |
+| Data Protection storage | Read-only SCM listing of `%HOME%\ASP.NET\DataProtection-Keys` returned 200 and counted one key file. Earlier PR #5 ticket continuity passed. | PASS for storage location and continuity — key contents and encryption-at-rest settings were not inspected |
+
+### Production application audit logging and UC-005 refusal closeout
+
+| Check | Actual result | Status |
+|---|---|---|
+| Windows startup diagnostics | The earlier Windows event log inspection classified 18 ASP.NET Core Module events, including nine startup-success markers and zero matching startup-failure markers. The deployed module is in-process and stdout capture is off. | PASS for startup diagnostic inspection |
+| Production application audit delivery | Read-only inspection found no confirmed filesystem provider. A subsequent explicitly authorized capture changed the filesystem threshold from Error to Information. A catalog GET and controlled fictional login refusal both returned 200. All five SCM directory probes returned 404 and yielded zero matching files. App Service readback confirmed Error was restored and the other sampled logging flags matched the baseline. | PARTIAL — actual hosted application HTTP metadata/security-event delivery was not observed |
+| UC-005 hosted owner-only refusals | Nonfuture publication and Draft cancellation were refused. Organizer Edit values and Draft status matched afterward. Event 36 kept capacity 3, two registrations and one remaining place when capacity 1 was refused. Repeat publish and Published deletion were refused. Cancelled Edit, Publish, Cancel and Delete were refused with unchanged data. Organizer cancellation after Event 35 started was refused and the Published row matched its baseline. | PASS for reachable hosted refusals |
+
+See the [logging diagnosis and bounded verification configuration](docs/Production-Readiness.md#production-application-audit-logging-diagnosis).
+
 See the [protected baseline and comparison sequence](docs/Recovery-and-Incident-Response.md#final-documentation-redeployment-baseline).
+
+Both temporary registrations were removed, Event 36 was Cancelled, unused Draft 37 was deleted, and Event 35 remained Published after start with zero registrations. The temporary Organizer grant was removed and independently confirmed. The demo catalog returned all 11 Events 24–34. The earlier Draft-with-registrations deletion refusal remains isolated evidence.
+
+### Final Lesson 10 publication audit
+
+Earlier tables record their original checkpoints. This table records the final status for the named scope.
+
+| Requirement or deliverable | Actual evidence | Status |
+|---|---|---|
+| UC-001–008 and NFR-ACC-002 | Hosted use cases, populated paging and keyboard operation, foreign roster exception, protected mutations and reachable lifecycle refusals were observed in the hosted checks above. The Draft-with-registrations refusal was exercised in isolation. | VERIFIED FOR LESSON SLICE |
+| NFR-PER-002 | Lesson 09 SQL evidence showed eligibility, search and Category filtering before materialization, stable ordering and bounded pagination. | VERIFIED FOR LESSON SLICE |
+| NFR-PER-001 and AC-011 | Warm local catalog median was 14.68 ms; first catalog request was 3,175.10 ms with 500 Events and 2,000 Registrations. Instructor approval of the representative environment remains unavailable. The small hosted samples are spot evidence. Production application audit delivery also remains unobserved. | PARTIAL |
+| AC-012 | Initial and follow-up automated deployments passed with OIDC, verified ZIP checksums and HTTPS smoke tests. PR #5 established persisted data and same-session authentication. Final PR CI is required on the publication commit. Hosted application audit delivery remains open. | PARTIAL |
+| AC-013 | The public repository contains the solution, application and test projects, four migrations, CI and CD, incremental lesson history, README, RTM and operational guides. Reproducible setup, database and hybrid deployment instructions and the live URL are present. | VERIFIED FOR LESSON SLICE |
+
+The approved baseline remains SRS v1.3.3. CR-005 / v1.4.0 remains proposed. The documented dual-role behavior and any observed Administrator pagination do not establish approval of the change request. [Consolidated evidence](docs/Project1-Traceability.md#final-submission-audit).

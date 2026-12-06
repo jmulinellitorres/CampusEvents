@@ -368,3 +368,25 @@ The local Edge process stopped during the deployment wait. After the run passed,
 | Key storage and startup logs | The existing ticket worked after redeployment. Direct inspection of the production key ring and sanitized App Service application startup logs was outside this check. | NOT EXECUTED |
 
 The aggregate registration count was compared through hosted Details. No production writes, manual restart, redeployment, merge, or login were performed during the deployment or post-deployment probe.
+
+#### Temporary account and access handling
+
+For the December 6 catalog follow-up, one fictional Coordinator was registered. The generated password was held in process memory for registration and login. The account received Organizer access and published the 11 demonstration Events. Its Organizer grant was removed and the Administrator user list confirmed that the account was ordinary. The controlled browser contexts were then closed. The original Administrator account retained its existing role assignments.
+
+At the earlier catalog checkpoint, no additional Administrator was provisioned. The later authorized verification used the original Administrator with a temporary Organizer grant, removed in the cleanup path. A fresh private login restored Administrator-only access. The original Administrator's existing role and credentials were preserved. This was a fresh-session check. The historical isolated results about already-issued tickets remain valid.
+
+### December 6 hosted incident-control evidence
+
+The fresh dual-role session read the foreign Event 4 roster and its one current registration. Four foreign Organizer mutations were rejected with HTTP 404, and the before and after Event details digests matched. After grant removal, the fresh Administrator-only session retained Administration access and received HTTP 403 from the roster and Organizer management.
+
+Existing Azure access verified the Windows application event log and the Data Protection directory without configuration changes. One key file was observed by directory metadata. No key contents or raw log records were retained in the evidence, and the application filesystem directory did not provide a readable audit sample. [Sanitized logging and storage inspection](Production-Readiness.md#december-6-app-service-logging-and-key-storage).
+
+The follow-up distinguished module startup diagnostics from application audit delivery. The Windows event log remains useful for startup triage. No active application filesystem logging provider was established, and ANCM stdout was disabled. After later authorization, a temporary Information-level capture produced expected hosted HTTP responses but no application files. The filesystem threshold was restored and verified at Error. During any future authorized application logging window, retain only sanitized classification, timestamp or trace correlation, and observed fields. [Application audit logging diagnosis and capture](Production-Readiness.md#production-application-audit-logging-diagnosis).
+
+The authorized fictional UC-005 fixtures were cleaned up through the application. Both temporary registrations were removed, future Event 36 was Cancelled and unused Draft 37 was deleted. Event 35 is a started Published Event with zero registrations and remains under the supported lifecycle. The temporary Organizer grant was removed and ordinary access was confirmed. The original demonstration Events were preserved. [Hosted lifecycle evidence](../RTM.md#production-application-audit-logging-and-uc-005-refusal-closeout).
+
+### Final cleanup and recovery scope
+
+Existing protected verification evidence confirmed that the original Administrator retained its role and a fresh session after temporary Organizer removal had Administrator-only access. The fictional Organizers were returned to ordinary access, and no extra Administrator was provisioned during these checks. The final audit used that prior evidence for account cleanup. No disposable verification browser profile or matching verification process was found.
+
+The final SQL firewall and logging readback confirmed cleanup. The public catalog returned HTTP 200 and all 11 graded demonstration Events, IDs 24–34. No recovery action or restart was performed for this audit. The earlier PR #5 data and ticket comparison remains the persistence evidence. [Final read-only cleanup](Operations-SOP.md#final-read-only-production-cleanup-audit).

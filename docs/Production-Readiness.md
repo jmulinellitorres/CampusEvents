@@ -525,14 +525,54 @@ SRS §10.1 NFR-SEC-003 requires ASP.NET Core's normal antiforgery protection for
 
 | Control | Result |
 |---|---|
-| HTTPS and session attributes | PASS for sampled hosted HTTPS, authentication flags, and observed ticket continuity after the PR #5 redeployment. The restored private browser profile reached the Administrator dashboard before a fresh sign-in. Manual restart and direct Data Protection key-store inspection were NOT EXECUTED. |
-| Startup and logging | PARTIAL. Controlled errors showed no technical exception details. Host metadata reported both HTTP logging destinations disabled and filesystem application logging set to Error. Sanitized application startup logs and direct key-custody review remain open. |
+| HTTPS and session attributes | PASS for sampled hosted HTTPS, authentication flags, and observed ticket continuity after the PR #5 redeployment. The restored private browser profile reached the Administrator dashboard before a fresh sign-in. Manual restart remains NOT EXECUTED. Key directory metadata was verified separately below. |
+| Startup and logging | PARTIAL. Controlled errors showed no technical exception details. Read-only configuration and Windows event log inspection completed. No application log files were available in the standard application directory. |
 | Production migration history | PASS. Operator verified the four expected `cemsdb` history rows with EF Core 10.0.13. [Migration IDs](Operations-SOP.md#verified-production-sql-and-firewall-evidence). |
 | Production runtime authority | PASS. Operator confirmed only `db_datareader` and `db_datawriter` membership. Effective DML was allowed and CREATE TABLE, ALTER TABLE and ALTER SCHEMA were denied. [Permission results](Operations-SOP.md#verified-production-sql-and-firewall-evidence). |
 | SQL firewall cleanup | PASS. The operator removed the Query Editor client rule, confirmed only the two App Service rules remained, and verified continued hosted catalog access. [Firewall inventory](Operations-SOP.md#verified-production-sql-and-firewall-evidence). |
-| Browser and accessibility | PASS for hosted Edge and Brave public spot checks. Core accessibility remains PARTIAL pending populated public paging by keyboard. |
+| Browser and accessibility | PASS for hosted Edge and Brave public spot checks and the populated public pager in Edge. Tab and Shift+Tab reached controls with visible focus. Enter activated First, Previous, Next and Last. This records the sampled workflows and populated pager. |
 | Performance | PARTIAL. Three hosted catalog responses took 0.507–0.833 s and three Details responses took 0.497–0.625 s. Earlier catalog timed out after 30.014 s and then took 19.891 s. Lesson 09 local Release used 500 Events and 2,000 Registrations. The catalog first response was 3,175.10 ms and warm median 14.68 ms. Details first response was 146.46 ms and warm median 8.26 ms. No formal approval record or approved representative hosted workload was available. |
 
 [Deployment and HTTPS smoke](https://github.com/jmulinellitorres/CampusEvents/actions/runs/47595859447) passed. Overall acceptance remains PARTIAL.
 
 The [PR #5 pre/post comparison](Recovery-and-Incident-Response.md#pr-5-post-deployment-persistence) matched the protected fixture digest and confirmed the existing Administrator ticket remained usable after the automatic deploy. Cookie attributes remained Secure, HttpOnly and SameSite=Lax.
+
+The December 6 fictional Coordinator's Organizer grant was removed after Events 24–34 were published. In the separately authorized dual-role check, the original Administrator temporarily received Organizer access, read a foreign roster with HTTP 200, and received 404 for all four foreign Organizer mutations. The Organizer grant was removed, and a fresh private session restored Administrator-only access. [Detailed traceability](../RTM.md#december-6-hosted-dual-role-and-azure-inspection).
+
+### December 6 App Service logging and key storage
+
+| Check | Read-only production result | Status |
+|---|---|---|
+| App Service log configuration | Application filesystem threshold Error. Application blob Off. HTTP filesystem and blob disabled. Detailed errors and failed-request tracing disabled. Zero enabled Azure Monitor diagnostic log categories. | PASS for configuration inspection |
+| Windows startup and log review | SCM returned HTTP 200 for the Windows event log. Aggregate review counted 70 total events and 18 ASP.NET Core Module events. Nine matched startup-success markers, eight matched shutdown markers, and zero matched the tested startup-failure markers. The sampled log produced zero matches for the tested credential-format patterns. | PASS for available Windows log sample |
+| Application audit delivery | SCM returned HTTP 404 for the application log directory, with no readable application log sample. Delivery of informational role-grant/removal audit records was not verified. | PARTIAL |
+| Data Protection key repository | Authorized SCM listing of `%HOME%\ASP.NET\DataProtection-Keys` returned HTTP 200 and listed one key file. Prior PR #5 verification showed ticket continuity across redeployment. Key material, file identifiers and encryption-at-rest settings were not read or recorded. | PASS for observed directory and ticket continuity |
+
+No logging settings or key-store configuration were changed. The inspected path is the standard Windows App Service key directory. [Microsoft App Service Data Protection guidance](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/azure-apps/?view=aspnetcore-10.0#data-protection-key-ring-and-deployment-slots).
+
+### Production application audit logging diagnosis
+
+Read-only Azure inspection confirmed `ASPNETCORE_ENVIRONMENT=Production`, filesystem application logging at Error, blob application logging Off, and both IIS HTTP logging destinations disabled. No relevant App Service logging overrides were listed. The deployed dependency manifest contains no Azure App Service logging provider or hosting-startup dependency. The app-local SCM extension directory returned 404. The deployed ANCM configuration is in-process with stdout disabled. No active application file sink was confirmed. An empty or absent application log directory is consistent with these observations. Its 404 alone cannot establish which provider, if any, loaded at runtime.
+
+| Channel | Evidence |
+|---|---|
+| Windows startup diagnostics | `LogFiles/eventlog.xml` contains module startup and shutdown events. It establishes startup diagnostic coverage for the sampled period. |
+| IIS web server access logs | Platform HTTP access logs are disabled. These logs are a separate source from ASP.NET Core middleware and controller audit events. |
+| ASP.NET Core HTTP metadata | `Program.cs` enables method, path, status and duration only. The middleware emits at Information. Production settings set `Microsoft.AspNetCore` to Warning without the Development-only middleware category override. |
+| Application security events | The Account, AdminUsers, Admin and Events controllers emit their structured events at Information. The application default allows Information for these controller categories, but the filesystem threshold of Error excludes Information when an App Service file sink is in use. |
+
+For a bounded, no-additional-service capture, first confirm an active App Service filesystem provider. With that provider confirmed, temporarily select **Application logging (Filesystem) → Information**, retaining the original Error setting for restoration. If HTTP middleware metadata is still filtered, use only the category override `Logging__LogLevel__Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware=Information` in a separately authorized maintenance window. App-setting changes recycle the app. The default Information level already covers the application security categories. With the sink and filters verified, use one harmless catalog GET and one deliberate invalid login with a fictional identity, check safe field names and counts in the authorized sink, and restore any temporary settings.
+
+The earlier conditional level change was deferred because the deployed file provider was unconfirmed. On December 6, a later explicit authorization allowed a bounded Information-level attempt regardless of that uncertainty. Azure readback showed Information and unchanged sampled blob, HTTP, detailed error and failed-request tracing flags. The hosted catalog GET and the controlled fictional invalid-login POST each returned HTTP 200, and Login displayed the expected generic refusal. All five subsequent SCM application-directory probes returned HTTP 404 with zero matching files. A finally step restored Error, and Azure readback verified Error and the original sampled flags.
+
+**Actual production application audit delivery remains PARTIAL.** The authorized capture generated the expected hosted responses but yielded no application log data. An approved release that includes the App Service logging provider and activates its diagnostics integration can supply the filesystem sink. A separately authorized, bounded ANCM stdout diagnostic window could capture the existing Console provider if host configuration and recycle restrictions permit it. Neither route was performed. No paid sink, new service, app-setting override, restart, or redeployment was introduced.
+
+[App Service diagnostics and Windows filesystem limits](https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs) · [ASP.NET Core App Service logging integration](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/azure-apps/?view=aspnetcore-10.0#logging).
+
+The UC-005 follow-up confirmed that owned lifecycle refusals left the tested Event and registration data unchanged. Both temporary registrations were removed and the fictional Organizer grant was revoked and rechecked. The 11 original demonstration Events remained Published. This functional evidence does not establish application log delivery.
+
+### Final free-tier logging audit
+
+The App Service plan was confirmed as Free F1. Read-only SCM probes of `LogFiles/Application/`, `LogFiles/http/RawLogs/` and `site/wwwroot/logs/` each returned HTTP 404. The Windows event-log sample remains evidence of startup diagnostics. The deployed application file sink was not established, native ANCM stdout is off, and Production filters ASP.NET Core Information-level HTTP metadata at its category threshold. Structured controller events have a separate Information-level category path, with no observed production delivery. The earlier temporary filesystem Information capture and final Error readback establish configuration and test scope. Application audit delivery remains **PARTIAL**.
+
+The minimum future capture is an authorized window with a confirmed functioning provider, an Information threshold for the controller events, and a narrow HTTP middleware override if verifying those metadata events. Restrict access to authorized App Service operators and incident responders. Retain sanitized fields, counts and trace or timestamp correlations in the verification record. Restore temporary settings after the window. There is no approved fixed retention period or verified durable application sink in the current deployment. Any alternate provider release or bounded ANCM stdout window requires separate authorization if it changes deployment or recycles the site.
